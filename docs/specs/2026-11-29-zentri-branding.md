@@ -108,17 +108,17 @@ tokens and the app marks to every web consumer.
   than repeating it. For example, "Unlock KyAuth" becomes `"Unlock " + brand.name`, or a
   string resource with a `%s`.
 
-A generator, `scripts/brand.mjs`, renders `brand.json` into one small file per platform and
-commits them under `src/brand/`. Those files are listed in §1.2, and the generator follows the
-pattern of `scripts/appmarks.mjs`. `npm run check` fails when the generated files are stale.
+Web and Go consumers read `brand.json` directly. For native platforms a generator,
+`scripts/brand.mjs`, renders it into one small file per platform under `src/brand/`, following
+`scripts/appmarks.mjs`, and `npm run check` fails when they are stale. It lands with the first
+native PR that needs it (§6).
 White-labelling later means replacing `brand.json` and running the generator: one file, with
 no fork and no flavour.
 
 ### 1.2 How each app consumes it
 
 **Distribution.** Web consumers already receive ky-ui through `scripts/sync-consumers.mjs`
-(`consumers.json`), so `brand.json`, `brand.js` and `brand-browser.js` are added to its
-`files` list.
+(`consumers.json`), so `brand.json` and `check-brand.mjs` are added to its `files` list.
 
 Native repos are not ky-ui consumers today. A new `brand-consumers.json` maps each native repo
 to the path and platform files it receives, for example:
@@ -133,7 +133,7 @@ scheduled check, just as a stale `shell.css` does today.
 
 | Platform | File the generator writes | How the app uses it |
 |---|---|---|
-| Web SPA (Vite: KyPost, KyCalendar, KyNotes, KyDrive, KyMessages, KyIdentity, KyVault-web) | `brand.js` (ESM), `brand-browser.js` (classic, `window.kyBrand`), `brand.json` | (1) A ~15-line Vite plugin in ky-ui, `vite-brand.mjs`, is synced with the rest. It replaces `%KY_BRAND_NAME%` in `index.html` `<title>` and writes `manifest.json` `name`/`short_name` at build time, so the title and install name are right without JS. (2) The React code imports `brand.js` for the shell brand row, sign-in `h1`, About dialog, `watchForUpdate({ name })` and notification titles. |
+| Web SPA (Vite: KyPost, KyCalendar, KyNotes, KyDrive, KyMessages, KyIdentity, KyVault-web) | `brand.json` | `index.html` `<title>` and the manifest `name`/`short_name` hold the Zentri name as text, so the title and install name are right without JS; `check-brand.mjs` keeps old names out of them. The React code imports `brand.json` for the shell brand row, sign-in `h1`, About dialog, `watchForUpdate({ name })` and notification titles. |
 | Go servers (user-visible server text: emails, Go-rendered HTML pages, TOTP issuer, WebAuthn RP name, push titles) | `brand.json` | Each server adds one tiny `internal/brand` package that `//go:embed`s the vendored `brand.json`. A unit test asserts the embedded copy equals the synced `web/src/ky-ui/brand.json` (byte-for-byte), so the server and the SPA cannot disagree. |
 | Android (KyAuth, KyPost, KyDrive), flavour-free | `android/brand.xml` (`<string name="brand_name" translatable="false">Zentri Auth</string>`, `brand_operator_line`, …), one file per app | The file is copied into `app/src/main/res/values/`. `app_name` becomes `@string/brand_name`, other strings use `%1$s` placeholders, and Kotlin literals use `getString(R.string.brand_name)`. No product flavour is added. KyPost's existing `fdroid`/`github` flavours keep their suffix: "Zentri Mail (F-Droid)". |
 | iOS / macOS (KyAuth-iOS, KyPost-for-Mac, kydrive-desktop/macos) | `apple/Brand.xcconfig` (`KY_BRAND_NAME = Zentri Mail`), `apple/Brand.swift` (`enum Brand { static let name = "Zentri Mail"; static let operatorLine = "…" }`) | The project's base configuration includes `Brand.xcconfig`. `INFOPLIST_KEY_CFBundleDisplayName = $(KY_BRAND_NAME)`, and the permission prompts (`INFOPLIST_KEY_NS…UsageDescription`) use `$(KY_BRAND_NAME)`. Swift code uses `Brand.name`, and `Localizable.xcstrings` entries take a `%@`. **`PRODUCT_NAME` stays** (it is the `.app` bundle filename and the release workflow depends on it, KyPost-for-Mac `release.yml:291`). On macOS, set `INFOPLIST_KEY_CFBundleName = $(KY_BRAND_NAME)` instead, so the menu bar shows the brand. Asset catalogue: the `AppIcon.appiconset` art is replaced in place, keeping the same set name (§3). |
@@ -157,11 +157,15 @@ ky-ui ships `scripts/check-brand.mjs` to every consumer, both web and native, in
 sync. It needs only Node, which GitHub's Ubuntu and macOS runners have. Each repo's CI runs:
 
 ```
-node <ky-ui copy>/check-brand.mjs --product=kypost
+node <ky-ui copy>/check-brand.mjs <dir>...
 ```
 
-The check fails when any `legacy` name from `brand.json` appears as a whole,
-case-sensitive word (`\bKyPost\b`) in a user-facing file:
+The check fails when any product's `legacy` name from `brand.json` appears as a whole,
+case-sensitive word (`\bKyPost\b`) in a tracked user-facing file under the given
+directories. The web and Go version (ky-ui 0.13.0) scans HTML, manifests, TS/JS, Go and mail
+templates line by line, skipping comment lines, tests and the ky-ui copy; JSX text is not a
+string literal, so whole lines are scanned. The native file kinds below join it with the
+first native PR:
 
 - **Resource and metadata files, scanned whole:** `strings.xml`, `*.xcstrings`,
   `InfoPlist.strings`, `Info.plist`, the `INFOPLIST_KEY_*` lines of `project.pbxproj`,
