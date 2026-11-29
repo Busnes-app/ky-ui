@@ -5,7 +5,7 @@ export default [
   { ignores: ['.claude/**', 'coverage/**', 'test-results/**', 'playwright-report/**'] },
   js.configs.recommended,
   {
-    files: ['*.{js,mjs}', 'scripts/**', 'test/**', 'src/check-vendor.mjs', 'browser/server.mjs', 'browser/*.spec.js'],
+    files: ['*.{js,mjs}', 'scripts/**', 'test/**', 'src/check-vendor.mjs', 'src/check-brand.mjs', 'browser/server.mjs', 'browser/*.spec.js'],
     languageOptions: { globals: globals.node },
   },
   {
