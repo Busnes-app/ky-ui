@@ -65,6 +65,10 @@ test('check-brand flags old names in user-facing files and honours reasoned exce
     '<input accept="image/*" /> KyNotes',
     "const t = 'KyVerify'; /* opens",
     '   closes */',
+    '// Handles /assets/*',
+    "const late = 'KyPost';",
+    'const x = 1; // see /*',
+    "const later = 'KyDrive';",
     '',
   ].join('\n'));
   execFileSync('git', ['add', '.'], { cwd: repo });
@@ -77,6 +81,8 @@ test('check-brand flags old names in user-facing files and honours reasoned exce
   assert.doesNotMatch(late, /Late\.tsx:(5|7|8): /, 'block comments, also opened after code, are skipped');
   assert.match(late, /Late\.tsx:9: /, 'a /* inside a string opens no comment');
   assert.match(late, /Late\.tsx:10: .*KyVerify/, 'code before a block opens is scanned');
+  assert.match(late, /Late\.tsx:13: .*KyPost/, 'a /* in a whole-line // comment opens no block');
+  assert.match(late, /Late\.tsx:15: .*KyDrive/, 'a /* after an inline // opens no block');
   await rm(join(repo, 'web/src/Late.tsx'));
   execFileSync('git', ['add', '-A'], { cwd: repo });
   // Comments, identifiers, lowercase IDs, tests, docs, the ky-ui copy and unscanned dirs pass.
