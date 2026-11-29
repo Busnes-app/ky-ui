@@ -37,7 +37,7 @@ test('check-brand flags old names in user-facing files and honours reasoned exce
   await cp(new URL('../src/brand.json', import.meta.url), join(repo, 'web/src/ky-ui/brand.json'));
   const files = {
     'web/index.html': '<title>KyDrive</title>\n',
-    'web/src/App.tsx': "// KyDrive comment\nconst a = KyDriveApp;\nconst b = 'kydrive-key';\n<h1>Zentri Drive</h1>\n",
+    'web/src/App.tsx': "// KyDrive comment\nconst a = KyDriveApp;\nconst b = 'kydrive-key'; // KyDrive key\nconst c = 'https://kyidentity.example';\n<h1>Zentri Drive</h1>\n",
     'web/src/Login.tsx': "<p>Continue with KyIdentity</p>\n",
     'web/src/App.test.tsx': "expect('KyDrive')\n",
     'web/README.md': 'KyDrive\n',
@@ -53,6 +53,13 @@ test('check-brand flags old names in user-facing files and honours reasoned exce
   assert.equal(result.status, 1);
   assert.match(result.stderr, /web\/index\.html:1: <title>KyDrive<\/title>/);
   assert.match(result.stderr, /web\/src\/Login\.tsx:1: /);
+  await writeFile(join(repo, 'web/src/Late.tsx'), "const u = 'KyPost'; // ok\nconst v = 'https://x.example/KyNotes';\n");
+  execFileSync('git', ['add', '.'], { cwd: repo });
+  const late = run('web').stderr;
+  assert.match(late, /Late\.tsx:1: /, 'a trailing comment does not hide a literal');
+  assert.match(late, /Late\.tsx:2: /, 'a URL is not a comment');
+  await rm(join(repo, 'web/src/Late.tsx'));
+  execFileSync('git', ['add', '-A'], { cwd: repo });
   // Comments, identifiers, lowercase IDs, tests, docs, the ky-ui copy and unscanned dirs pass.
   assert.doesNotMatch(result.stderr, /App\.tsx|App\.test|README|extra\.js|config\.go/);
 
