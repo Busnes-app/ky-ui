@@ -16,6 +16,7 @@ shared CSS/JS primitives.
 - **Design tokens & themes** (`tokens.css`, `theme.js`, `themes.js`, `themes-browser.js`): Busnes Light/Dark plus six light/dark theme pairs, type/spacing/control tokens, status tints, and optional [server default theme](#server-default-theme).
 - **Appearance picker** (`appearance.css`, `appearance-themes.css`): responsive native radio-card theme selector ([Appearance](#appearance)).
 - **Shared app shell** (`shell.css`, `navigation.css`, `menu.js`, `appmarks.js`, `update.js`): [app frame](#app-frame), [sign-in](#sign-in), [account footer](#account-footer-and-licence-line), [Settings menu](#settings-menu) & [Settings page](#settings-page), [app rail](#app-rail), [About dialog](#about-dialog), [page head](#page-head), [update notice](#update-notice), and [status pills](#status-vs-action).
+- **Brand** (`brand.json`, `check-brand.mjs`): the Zentri product names and brand line, and a CI check for old names ([Brand](#brand)).
 - **Design guidance**: the reusable [Ky suite UI skill](skills/ky-suite-ui/SKILL.md).
 
 See [CHANGELOG.md](CHANGELOG.md) for per-version additions and upgrade impact,
@@ -171,7 +172,7 @@ decorative and `aria-hidden="true"`; navigation icons are 16px.
 <div class="ky-app">
   <header class="ky-sidebar">
     <div class="ky-mobile-head">
-      <div class="ky-brand"><img src="/app-icon.png" width="28" height="28" alt=""><span>KyNotes</span></div>
+      <div class="ky-brand"><img src="/app-icon.png" width="28" height="28" alt=""><span>Zentri Notes</span></div>
       <div class="ky-mobile-actions">
         <div class="ky-menu">…</div> <!-- The Settings menu, as in the account footer. -->
         <form method="post" action="/logout">
@@ -231,7 +232,7 @@ decorative and `aria-hidden="true"`; navigation icons are 16px.
   <div class="ky-auth-body">
     <div class="ky-auth-brand">
       <img src="/app-icon.png" width="56" height="56" alt="">
-      <h1>KyNotes</h1>
+      <h1>Zentri Notes</h1>
       <p>Your notes, on your own server.</p>
     </div>
     <form class="ky-auth-card" method="post" action="/login">
@@ -251,6 +252,7 @@ decorative and `aria-hidden="true"`; navigation icons are 16px.
       <a class="ky-auth-sso" href="/sso/login">Continue with KyIdentity</a>
     </form>
     <p class="ky-auth-help">Notes are encrypted in this browser before they reach the server.</p>
+    <p class="ky-auth-legal">Built on Ky Technologies.</p>
   </div>
 </main>
 ```
@@ -271,6 +273,7 @@ decorative and `aria-hidden="true"`; navigation icons are 16px.
 - Leave out the divider and SSO button when no provider is configured, and `.ky-auth-help` when there is no note.
 - `.ky-auth-help` is one short muted sentence under the card. The sign-in screen
   has no footer and no licence line.
+- `.ky-auth-legal` is always the last line: the brand line from `brand.json` (see Brand).
 
 ### Account footer and licence line
 
@@ -461,11 +464,11 @@ rebuilds the marks from the site's icon masters (ImageMagick for the PNG ones).
 ### About dialog
 
 ```html
-<dialog class="ky-about" id="ky-about" aria-label="About KyNotes" closedby="any">
+<dialog class="ky-about" id="ky-about" aria-label="About Zentri Notes" closedby="any">
   <div class="ky-about-head">
     <div>
-      <h2 class="ky-about-name">KyNotes <span class="ky-about-version">v1.2.0</span></h2>
-      <p class="ky-about-meta">Developed by Busnes.app</p>
+      <h2 class="ky-about-name">Zentri Notes <span class="ky-about-version">v1.2.0</span></h2>
+      <p class="ky-about-meta">Built on Ky Technologies.</p>
       <p class="ky-about-meta">&copy; 2026 &middot; Licensed under the MIT License</p>
     </div>
     <form method="dialog"><button class="ky-about-close">Close</button></form>
@@ -480,6 +483,7 @@ rebuilds the marks from the site's icon masters (ImageMagick for the PNG ones).
 - Escape and the outlined Close button close it, and focus returns to the
   licence button. `closedby="any"` also closes it on a backdrop click where the
   browser supports that.
+- The first meta line is the brand line from `brand.json` (see Brand).
 - Omit the version pill when the version is unknown, for example before sign-in.
   The textarea carries `aria-label="MIT License"`.
 
@@ -551,6 +555,28 @@ status text reaches 4.5:1 on bg and panel, each pill's text 4.5:1 on its tint, t
 accent and danger are at least 20 apart (CIEDE2000), and warning, success, accent
 and danger are at least 10 apart from each other, and muted text (`--ink-muted`) reaches
 4.5:1 on bg, panel, hover and sidebar. Add `--table` for every value.
+
+## Brand
+
+`src/brand.json` is the one strings table for the Zentri names, synced to every consumer
+with the rest (`brand.json`, `check-brand.mjs`). Products are keyed by their KyIdentity
+client ID. The spec is `docs/specs/2026-11-29-zentri-branding.md`.
+
+- **Names.** The page `<title>`, manifest `name`/`short_name`, brand row, sign-in `h1`,
+  About heading and `watchForUpdate({ name })` use `products.<id>.name` (`short` for
+  `short_name`). Import the JSON in code; `index.html` and the manifest hold the same text,
+  and `check-brand.mjs` keeps old names out of them.
+- **Brand line.** Sign-in `.ky-auth-legal` and the About dialog's first `.ky-about-meta`
+  show `strings.technologyLine` ("Built on Ky Technologies."). Only an install operated by
+  busnes.app LLC shows `strings.operatorLine` instead, behind one server setting that is off
+  by default.
+- **Never from `KY_APP_NAME`.** In several servers it is the KyRecovery capsule identity, so
+  the display name comes from `brand.json` and the identity stays as it is.
+- **CI.** Each consumer runs `node <ky-ui copy>/check-brand.mjs <dir>...` from its root. It
+  fails on any old name (every product's `legacy` list, as a whole word) in tracked HTML,
+  manifests, TypeScript/JavaScript, Go and mail templates, outside comments, tests and the
+  ky-ui copy. Exceptions go in `brand-allow.txt` at the root, one
+  `path-regex:line-regex  # reason` per line; a line without a reason fails.
 
 ## Boundary
 

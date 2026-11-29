@@ -51,7 +51,7 @@ test('About opens and closes from the keyboard and names itself', async ({ page 
 
 test('shell text stays readable and nothing overflows at 390px or 1440px', async ({ page }) => {
   await page.goto('/');
-  const ratios = await page.locator('.ky-auth-brand p, .ky-auth-check, .ky-auth-link, .ky-auth-help, .ky-auth-submit, .ky-user-name, .ky-user-role, .ky-user-signout, .ky-icon-button, .ky-license-link, .ky-page-lede, .ky-page-action, .ky-about-version, .ky-about-meta').evaluateAll(els => {
+  const ratios = await page.locator('.ky-auth-brand p, .ky-auth-check, .ky-auth-link, .ky-auth-help, .ky-auth-legal, .ky-auth-submit, .ky-user-name, .ky-user-role, .ky-user-signout, .ky-icon-button, .ky-license-link, .ky-page-lede, .ky-page-action, .ky-about-version, .ky-about-meta').evaluateAll(els => {
     const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
     const rgba = color => {
       ctx.clearRect(0, 0, 1, 1);

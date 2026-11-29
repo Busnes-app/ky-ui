@@ -107,6 +107,7 @@ test('A5-A7 sign-in brand keeps its offset whatever the card holds', async ({ pa
     // A6/A7: no licence or footer on sign-in; at most one help line.
     await expect(auth.locator('.ky-license-link, footer')).toHaveCount(0);
     expect(await auth.locator('.ky-auth-help').count()).toBeLessThanOrEqual(1);
+    expect(await auth.locator('.ky-auth-legal').count()).toBeLessThanOrEqual(1);
   }
   const [full, short] = offsets;
   expect(short.card).toBeLessThan(full.card);

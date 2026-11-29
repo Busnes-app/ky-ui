@@ -26,6 +26,22 @@ Upgrade impact: maintainers run `npm ci` to install the updated tools. Shipped
 assets, package exports and source-copy version 0.11.0 are unchanged. Consumer
 applications need no rebuild, reinstall or asset sync for this tooling update.
 
+### 0.13.0 — Zentri brand config (pending)
+
+Based on 0.12.0. Follows the owner-approved Zentri branding spec
+(`docs/specs/2026-11-29-zentri-branding.md`, 29 Nov 2026). New `src/brand.json` (export
+`./brand.json`): the Zentri name and short name per KyIdentity client ID, each product's
+old names, and the shared strings (`operatorLine`, `technologyLine`,
+`encryptedMailSubject`). New `src/check-brand.mjs`: run from a consumer's root with the
+directories to scan, it fails on any old product name in tracked user-facing files outside
+comments and tests, except the reasoned lines in `brand-allow.txt`. `sync-consumers.mjs`
+copies both. `shell.css` adds `.ky-auth-legal`, the sign-in screen's last line. README
+"Brand" gives the contract; the About example's "Developed by Busnes.app" becomes the
+brand line.
+
+Upgrade impact: additive for the CSS and files. An app adopts the brand in its own PR:
+names from `brand.json`, `.ky-auth-legal` and the About line, `check-brand.mjs` in CI.
+
 ### 0.12.0 — Server default theme (pending)
 
 Based on 0.11.0. Follows the owner decision of 2026-11-20: KyIdentity's administrator sets a
