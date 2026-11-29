@@ -60,6 +60,11 @@ test('check-brand flags old names in user-facing files and honours reasoned exce
     "/* label */ const title = 'KyDrive';",
     '/* opens',
     "   still a comment, KyDrive */ const after = 'KyAuth';",
+    'const value = 1; /*',
+    '   KyDrive only in a comment */',
+    '<input accept="image/*" /> KyNotes',
+    "const t = 'KyVerify'; /* opens",
+    '   closes */',
     '',
   ].join('\n'));
   execFileSync('git', ['add', '.'], { cwd: repo });
@@ -69,7 +74,9 @@ test('check-brand flags old names in user-facing files and honours reasoned exce
   assert.match(late, /Late\.tsx:3: /, 'an inline // in JSX text is copy');
   assert.match(late, /Late\.tsx:4: /, 'code after a block comment is scanned');
   assert.match(late, /Late\.tsx:6: .*KyAuth/, 'code after a block closes is scanned');
-  assert.doesNotMatch(late, /Late\.tsx:5: /);
+  assert.doesNotMatch(late, /Late\.tsx:(5|7|8): /, 'block comments, also opened after code, are skipped');
+  assert.match(late, /Late\.tsx:9: /, 'a /* inside a string opens no comment');
+  assert.match(late, /Late\.tsx:10: .*KyVerify/, 'code before a block opens is scanned');
   await rm(join(repo, 'web/src/Late.tsx'));
   execFileSync('git', ['add', '-A'], { cwd: repo });
   // Comments, identifiers, lowercase IDs, tests, docs, the ky-ui copy and unscanned dirs pass.
