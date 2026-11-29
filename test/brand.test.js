@@ -69,6 +69,8 @@ test('check-brand flags old names in user-facing files and honours reasoned exce
     "const late = 'KyPost';",
     'const x = 1; // see /*',
     "const later = 'KyDrive';",
+    'const label = "Don\'t"; /* KyDrive */',
+    'const s = "x\\" /* "; const t = \'KyNotes\';',
     '',
   ].join('\n'));
   execFileSync('git', ['add', '.'], { cwd: repo });
@@ -83,6 +85,8 @@ test('check-brand flags old names in user-facing files and honours reasoned exce
   assert.match(late, /Late\.tsx:10: .*KyVerify/, 'code before a block opens is scanned');
   assert.match(late, /Late\.tsx:13: .*KyPost/, 'a /* in a whole-line // comment opens no block');
   assert.match(late, /Late\.tsx:15: .*KyDrive/, 'a /* after an inline // opens no block');
+  assert.doesNotMatch(late, /Late\.tsx:16: /, 'an apostrophe inside a double-quoted string is not a quote');
+  assert.match(late, /Late\.tsx:17: .*KyNotes/, 'an escaped quote does not end the string');
   await rm(join(repo, 'web/src/Late.tsx'));
   execFileSync('git', ['add', '-A'], { cwd: repo });
   // Comments, identifiers, lowercase IDs, tests, docs, the ky-ui copy and unscanned dirs pass.
