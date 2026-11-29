@@ -37,7 +37,7 @@ test('check-brand flags old names in user-facing files and honours reasoned exce
   await cp(new URL('../src/brand.json', import.meta.url), join(repo, 'web/src/ky-ui/brand.json'));
   const files = {
     'web/index.html': '<title>KyDrive</title>\n',
-    'web/src/App.tsx': "// KyDrive comment\nconst a = KyDriveApp;\nconst b = 'kydrive-key';\n/* KyDrive\n   block without stars */\n{/* KyDrive */}\nconst c = 'https://kyidentity.example';\n<h1>Zentri Drive</h1>\n",
+    'web/src/App.tsx': "// KyDrive comment\nconst a = KyDriveApp;\nconst b = 'kydrive-key';\n/* KyDrive\n   block without stars */\n{/* KyDrive */}\n<!-- KyDrive -->\n/* KyDrive */\nconst c = 'https://kyidentity.example';\n<h1>Zentri Drive</h1>\n",
     'web/src/Login.tsx': "<p>Continue with KyIdentity</p>\n",
     'web/src/App.test.tsx': "expect('KyDrive')\n",
     'web/README.md': 'KyDrive\n',
