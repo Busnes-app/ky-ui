@@ -9,5 +9,6 @@
   "KyYard-server": "web/src/ky-ui",
   "ky-server-base": "web/src/ky-ui",
   "KyDrive-server": "web/src/ky-ui",
-  "KyPulse-server": "web/src/ky-ui"
+  "KyPulse-server": "web/src/ky-ui",
+  "kyguard-server": "web/src/ky-ui"
 }
