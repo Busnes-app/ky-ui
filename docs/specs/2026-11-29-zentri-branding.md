@@ -1,8 +1,9 @@
 # Zentri branding: one brand config for every user-facing app
 
-Status: draft for the owner's approval
+Status: approved by the owner, 29 Nov 2026
 
-Date: 2026-11-29. Owner decision of 29 Nov 2026. This is a docs-only change: no app repo changes yet.
+Date: 2026-11-29. Owner decision of 29 Nov 2026. The owner answered every open question on
+29 Nov 2026; §7 records the answers, and the sections below already follow them.
 
 ## Decision being implemented
 
@@ -19,13 +20,16 @@ repo names. Self-hosters run the Zentri apps against their own Ky server.
 | KyMessages | `kymessage` (and `kymessage-chat`) | Zentri Chat |
 | KyVault | `kyvault` | Zentri Vault |
 | KyIdentity (accounts) | `kyidentity` | Zentri Account |
-| KyVerify | `kyverify` | Zentri Verify (see Q5) |
+| KyVerify | `kyverify` | Zentri Verify |
 | KyAuth | `kyauth` | Zentri Auth |
 | KyVault browser extension | `kyvault-extension` | Zentri Vault extension |
 
-About and sign-in screens carry the line the zentri.me footer uses:
+About and sign-in screens carry the line the zentri.me footer uses, exactly:
 
 > Operated by busnes.app LLC and built on Ky Technologies.
+
+That line shows only where busnes.app LLC runs the install (Q2). Self-hosted installs show
+"Built on Ky Technologies." instead.
 
 The site's exact footer text is "Zentri.me is operated by busnes.app LLC and built on Ky
 Technologies." (zentri-site `index.html:387`, `pricing.html:278`, `founders.html:310`,
@@ -140,8 +144,8 @@ scheduled check, just as a stale `shell.css` does today.
 
 **Shell contract changes in ky-ui** (README `## Shell`). These ride in the first rollout PR:
 
-- **About dialog.** `.ky-about-meta` reads the operator line (see Q2 for self-hosted
-  installs) instead of "Developed by Busnes.app" (README.md:468).
+- **About dialog.** `.ky-about-meta` reads `technologyLine`, or `operatorLine` when the
+  server's operated-by setting is on (Q2), instead of "Developed by Busnes.app" (README.md:468).
 - **Sign-in.** A new one-line, muted `.ky-auth-legal` under the card carries the same line.
   Today the contract says "The sign-in screen has no footer and no licence line"
   (README.md:272), so that sentence changes too.
@@ -379,7 +383,7 @@ Stays Ky:
 - **Protocol.** The header `KyIdentity-Pairing-Proof` (`pairing/PairingProof.kt:14`) and the
   push payload key `"kyauth"` (`mfa/IncomingPush.kt:41,51`).
 - **Ops.** The `KYAUTH_*` signing env vars and the release APK names.
-- **Not decided.** The theme named "Ky" (`ThemeManager.kt:91-93`). See Q9.
+- **Theme.** The theme named "Ky" (`ThemeManager.kt:91-93`) stays (Q9).
 
 ### 2.6 KyAuth-iOS @ bd0a64b (App Store `id6822463935`)
 
@@ -435,10 +439,10 @@ Stays Ky:
 
 The default branch holds only a README. Its first line is `# Zentri Guard`
 (`README.md:1,3`), and `:11` names a separate "Zentri Passwords" extension. The spec is on
-`docs/guard-design` (PR #1). The owner's later answer, the KyVerify fold-in of 29 Nov, made the
-product **KyVerify**, Ky-branded like KyAuth, and named the password extension the "KyVault
-extension". This brief's table says "Zentri Verify" and "Zentri Auth". See Q5. No manifest
-exists yet, so the extension adopts `__MSG_extName__` (§1.2) from its first commit.
+`docs/guard-design` (PR #1). The KyVerify fold-in of 29 Nov had made it
+Ky-branded; the owner's answer to Q5 overrides that: it ships as **Zentri Verify**, and the
+password extension is the "Zentri Vault extension". kyverify PR #1 needs a follow-up rename.
+No manifest exists yet, so the extension adopts `__MSG_extName__` (§1.2) from its first commit.
 
 ### 2.9 KyVault-web @ 08b0b68 and KyVault-backend @ 812413a5
 
@@ -676,7 +680,8 @@ kymessages-desktop is a placeholder: README only (`README.md:1,3,9,13`).
   `404.html:42-57`.
 - **It names the apps plainly, and not as in this brief's table.** It uses "Messages" and
   "Passwords" (`index.html:140-143`, `pricing.html:190,220`, `founders.html:73`) and lists
-  Contacts and Tasks.
+  Contacts and Tasks. The site follows the table (Q3, Q4): Messages becomes Chat and
+  Passwords becomes Vault. The owner's site thread edits the site by hand (Q8).
 - It has no store links.
 - Self-hosting is always "Ky" (`index.html:195-198,338,365`, `founders.html:71,273`). That is
   correct and stays.
@@ -769,9 +774,9 @@ So **senders are configuration, not code.** The plan:
 
 | | Hosted install (zentrimail.com) | Self-hosted |
 |---|---|---|
-| KyIdentity system mail (activation, reset, invites, alerts) | Hosted config sets `From: Zentri Account <account@zentrimail.com>` (exact local part: Q6). | Whatever the admin sets. The form placeholder becomes `Accounts <id@example.com>`, product-neutral, because the server is Ky core. |
+| KyIdentity system mail (activation, reset, invites, alerts) | Hosted config sets `From: Zentri Account <account@zentrimail.com>`, a monitored mailbox (Q6). | Whatever the admin sets. The form placeholder becomes `Accounts <id@example.com>`, product-neutral, because the server is Ky core. |
 | KyIdentity subjects | Subjects come from the brand config: "Zentri Account alert: …" in place of `KySignOn alert:` (`internal/store/alerts.go:723-727`), and the same for `access_request_handlers.go:176` and `onboarding_handlers.go:381`. | Same strings, because the brand ships in the same build; there is no runtime switch (Q2). |
-| KyPost encrypted outer subject | `strings.encryptedMailSubject` (wording: Q6). | Same. |
+| KyPost encrypted outer subject | `strings.encryptedMailSubject`, "[Encrypted] Email sent by Zentri Mail" (Q6). | Same. |
 | KyPost send-as verification and self-probe bodies | Use `brand.products.kypost.name`. | Same. |
 | KyVault-backend | Hosted env `SMTP_FROM_NAME=Zentri Vault`. Templates rebranded in code (§2.9). | `SMTP_FROM_NAME` remains the admin's knob. |
 | Push and desktop notifications | Titles from the brand name (`poller.go:2131`, `IncomingPush.kt:31`, `PushNotificationDispatcher.swift:155`, `NotificationDispatcher.cpp:69`, `sw.js`). | Same. |
@@ -782,35 +787,39 @@ busnes.app LLC (Q2).
 ## 6. Rollout plan
 
 One PR per repo: small and mechanical, each consuming the shared config. Push a few repos at a
-time, so only about three repos have a brand PR open at once. Store apps go first, because they
-have the longest review loop. Within a store app, the PR can merge before the art arrives, and
-the store submission waits for the art.
+time, so only about three repos have a brand PR open at once. Names change now on the web and
+the desktop (Q1). Store listings, mobile display names and icons wait for the art, and every
+store submission waits for the owner's trademark clearance (Q13).
 
 0. **ky-ui** (prerequisite, one PR):
-   - `src/brand.json`, `scripts/brand.mjs` and the generated per-platform files.
-   - `check-brand.mjs`, `vite-brand.mjs` and `brand-consumers.json`.
-   - Sync and freshness coverage for both consumer maps.
-   - The shell contract changes (About operator line, sign-in `.ky-auth-legal`) and a
-     CHANGELOG entry.
-1. **Batch 1, store listings:** KyAuth-android (Play/F-Droid), KyAuth-iOS (App Store) and
-   KyPost-for-Android (Play/F-Droid, plus the fdroiddata `AutoName` MR after release).
-2. **Batch 2, store and desktop:** KyPost-for-Mac (iOS listing), KyAuth-Linux and
-   KyPost-for-Linux. The encrypted-subject change lands in all four KyPost repos in batches 1–3
-   and ships in the same release train, so a mailbox doesn't show two subjects for long.
-3. **Batch 3, servers with system mail:** KyIdentity-server (strings, subjects, TOTP and
-   WebAuthn labels, the launcher-default migration) and KyPost-Server (web UI, mail strings,
-   encrypted subject).
-4. **Batch 4, web apps:** KyCalendar, KyNotes-server and kydrive-server.
-5. **Batch 5:** KyMessages-Native, KyVault-web and KyVault-backend (including the Vaultwarden
-   → Zentri templates).
-6. **Batch 6, remaining clients:** KyDrive-for-Android and kydrive-desktop (Linux, macOS,
-   Windows).
-7. **At creation:** kynotes-desktop, kymessages-desktop, kyverify and the KyVault extension
+   - `src/brand.json` and the web files generated from it (`brand.js`, `brand-browser.js`),
+     with `npm run check` failing when they are stale.
+   - `check-brand.mjs`, synced to web consumers with the rest of ky-ui.
+   - The shell contract changes (About line, sign-in `.ky-auth-legal`) and a CHANGELOG entry.
+   - The native generators (`android/`, `apple/`, `linux/`, `windows/`, `webext/`) and
+     `brand-consumers.json` come with the first native PR that needs them.
+1. **Batch 1, web display names:** the web apps that are ky-ui consumers, a few at a time:
+   kydrive-server, KyCalendar, KyNotes-server, KyMessages-Native, KyIdentity-server,
+   KyPost-Server and KyVault-web. Each PR changes only brand strings and config: `<title>`,
+   the manifest, the shell brand row, sign-in, About and the app-name fallbacks. Other workers
+   are active in several of these repos, so deeper copy waits for a later pass.
+2. **Batch 2, desktop display names:** kydrive-desktop (Linux, macOS, Windows),
+   KyAuth-Linux and KyPost-for-Linux, and the KyPost-for-Mac macOS names. This brings the
+   native generators.
+3. **Batch 3, server text:** KyIdentity-server (subjects, TOTP and WebAuthn labels for new
+   enrolments, the launcher-default migration) and KyPost-Server (mail strings, encrypted
+   subject). The encrypted-subject change lands in all four KyPost repos in the same release
+   train, so a mailbox doesn't show two subjects for long.
+4. **Batch 4:** KyVault-backend (the Vaultwarden → Zentri templates) and the remaining web copy.
+5. **After the art arrives:** the store apps, mobile display names and icons. KyAuth-android
+   (Play/F-Droid), KyAuth-iOS (App Store), KyPost-for-Android (Play/F-Droid, plus the
+   fdroiddata `AutoName` MR after release), the KyPost-for-Mac iOS listing and
+   KyDrive-for-Android. Each ships the name, the icon and the screenshots in one submission.
+6. **At creation:** kynotes-desktop, kymessages-desktop, kyverify and the KyVault extension
    adopt §1.2 in their first code commits.
-8. **Sites:** zentri-site aligns its product names with the table, or the table changes (Q3,
-   Q4), and adds the operator line to the four footers that lack it. Busnes.app-site and the
-   self-host docs stay Ky. The site's product pages can add a "Zentri app" note where they
-   link a client.
+7. **Sites:** zentri-site changes "Messages" to "Chat" and "Passwords" to "Vault", adds the
+   operator line to the four footers that lack it, and adds a footer test (Q8). The owner's
+   site thread edits it by hand. Busnes.app-site and the self-host docs stay Ky.
 
 Each app PR:
 - adds the synced brand files and wires display names to them (§1.2);
@@ -825,112 +834,42 @@ ky-server-base, the "app name" constant or `KY_APP_NAME` is the KyRecovery servi
 Changing it breaks restore and pairing. KyCalendar already keeps the two apart
 (`payload.go:35`). Add a test that asserts the capsule service name is unchanged.
 
-## 7. Open questions for the owner
+## 7. The owner's answers (29 Nov 2026)
 
-1. **Icons and art.** Who supplies them, and when?
-   - (a) Ship the names now with today's marks, and the art later.
-   - (b) Hold everything until the art is ready.
-   - (c) Names now on the web and desktop, while store apps wait for the art.
+The draft asked 13 questions. The owner answered all of them on 29 Nov 2026:
 
-   **Recommendation: (c).** A store rename without matching art means a second review and a
-   mismatch between listing and app. Ask the designer for the §3 set, monochrome glyphs
-   included.
-2. **Can self-hosted builds override the brand, and what does a self-hosted install say?**
-   - (a) No override: Zentri everywhere, and the operator line everywhere.
-   - (b) Build-time override only: replace `brand.json` and rebuild, for an Enterprise
-     white-label later. Self-hosted servers show "Built on Ky Technologies."
-     (`strings.technologyLine`) instead of the operator line.
-   - (c) A runtime override from server settings.
-
-   **Recommendation: (b).** "Operated by busnes.app LLC" is false for an install
-   busnes.app LLC does not run. Native apps and extensions, which busnes.app publishes, keep
-   the full line in About. Server-rendered About and sign-in pages show it only when the
-   server says it is operated by busnes.app LLC. That is one boolean setting, off by default,
-   that the hosted and Enterprise installs set; its env var keeps a `KY_` name. Neither
-   tenancy mode nor any existing flag on the default branches can stand in for it, because
-   Enterprise dedicated installs are single-tenant. Per-org name and logo branding
-   (KyIdentity, KyMessages) stays as it is.
-   A runtime product-name override is unnecessary until Enterprise asks for it.
-3. **KyMessages: "Zentri Chat" or "Zentri Messages"?** The table says Chat. zentri-site says
-   "Messages" (`index.html:142`, `pricing.html:190`). The code already says "Chat" in places
-   (`internal/api/server.go:551`).
-
-   **Recommendation: Chat, and update the site.** "Messages" is the name of the SMS app on
-   iOS and Android, so a home-screen label "Messages" would collide.
-4. **KyVault: "Zentri Vault" or "Zentri Passwords"?** The site says "Passwords"
-   (`index.html:143`, `pricing.html:220`). The kyverify README says "Zentri Passwords"
-   (`README.md:11`). The KyVerify fold-in renamed it the "KyVault extension".
-
-   **Recommendation: Zentri Vault and "Zentri Vault extension" per the table, and the site
-   follows.** "Passwords" stays the plain feature word on the site's app picker.
-5. **KyVerify: Zentri Verify, or Ky-branded KyVerify?** The KyVerify fold-in (29 Nov) says the
-   product is **KyVerify**, Ky-branded like KyAuth, because it verifies any Ky install. This
-   brief maps KyVerify to Zentri Verify and KyAuth to Zentri Auth. The two instructions
-   conflict.
-   - (a) Zentri Verify and Zentri Auth (this brief).
-   - (b) Both stay Ky, as security tools for any Ky install.
-   - (c) Zentri Auth, but KyVerify stays Ky.
-
-   **Recommendation: (a).** They are user-facing apps, and self-hosters use the Zentri apps
-   too. If (a) is chosen, the kyverify spec (PR #1) needs a follow-up rename.
-6. **Wording in emails.**
-   - The encrypted outer subject. Options:
-     - "[Encrypted] Email sent by Zentri Mail"
-     - "[Encrypted] Message from Zentri Mail"
-     - a neutral "[Encrypted message]"
-
-     The subject is visible to every relay and recipient.
-   - The hosted From name and address: `Zentri Account <account@zentrimail.com>` or
-     `Zentri <no-reply@zentrimail.com>`.
-   - The alert subjects: "Zentri Account alert: …".
-
-   **Recommendation:** "[Encrypted] Email sent by Zentri Mail" (same meaning, new name).
-   `Zentri Account <account@zentrimail.com>` with a monitored mailbox rather than no-reply.
-   KySignOn disappears from all copy.
-7. **Products not in the table:** KyRecovery, KyDNS, KyYard, KyPulse, KyDash and KyQuickStart,
-   plus "Contacts" and "Tasks", which the site lists.
-
-   **Recommendation:** the operator tools stay Ky (they are core and self-host tooling).
-   Contacts and Tasks are features inside Zentri Mail and Zentri Calendar, not apps.
-8. **The site and the strings table.** zentri-site has no shared source with ky-ui. Should it
-   read `brand.json` (for example, copied at build), or is a by-hand check per site change
-   enough?
-
-   **Recommendation: by hand for now.** The site is static HTML. Add a zentri-site test that
-   greps its footer for `operatorLine`, as its `tests/test_site.py` already does for the
-   contact address.
-9. **The "Ky" theme name.** ky-ui and the KyAuth apps ship a theme pair named "Ky"
-   (`ThemeManager.kt:91-93`, `UI/Theme.swift:11,24`). Keep it as the technology's name, or
-   rename it?
-
-   **Recommendation: keep it.** It names the palette, and the saved theme IDs stay as they are
-   in any case.
-10. **Operator and publisher names that disagree with "busnes.app LLC":**
-    - "Developed by Busnes.app" (ky-ui README About).
-    - "Busnes Games" (KyPost-for-Linux `metainfo.xml:17`).
-    - "KySecurity" (kydrive-desktop `Package.appxmanifest:18`).
-    - A d/b/a in Busnes.app-site `privacy.html:66`.
-
-    **Recommendation:** use "busnes.app LLC" wherever a legal name is shown, in the same
-    per-repo PRs. Leave the store developer-account names to the owner (this spec could not
-    see them).
-11. **The visible `~/KyDrive` sync folder.** Keep it, migrate it, or use `~/Zentri Drive` for
-    new installs only.
-
-    **Recommendation: keep it.** Moving users' files is risky, and the folder is a path, not
-    a brand surface.
-12. **Authenticator labels.** TOTP issuers (KyIdentity, KyPost, KyVault) and WebAuthn RP
-    names change for new enrolments only. Existing entries keep "KyIdentity". Accept that,
-    or keep the old issuer so entries stay consistent?
-
-    **Recommendation: change it for new enrolments.** Mention it in the release notes.
-13. **The trademark.** Clear "Zentri" and the "Zentri <Product>" names before the store
-    submissions (Apple 5.2, Google's impersonation policy).
-
-    **Recommendation:** the owner confirms before batch 1 is submitted. Merging code does not
-    need to wait.
+1. **Icons and art.** Names change now on the web and the desktop. Store listings, mobile
+   display names and icons wait for the art (option c). Ask the designer for the §3 set,
+   monochrome glyphs included.
+2. **Self-hosted installs.** Build-time override only (option b): replace `brand.json` and
+   rebuild, for an Enterprise white-label later. Self-hosted installs show "Built on Ky
+   Technologies." (`strings.technologyLine`). "Operated by busnes.app LLC" shows only behind
+   one boolean server setting, off by default, that the hosted and Enterprise installs set;
+   its env var keeps a `KY_` name. Native apps and extensions, which busnes.app publishes,
+   keep the full line in About. No runtime product-name override. Per-org name and logo
+   branding (KyIdentity, KyMessages) stays as it is.
+3. **KyMessages is "Zentri Chat".** The site follows.
+4. **KyVault is "Zentri Vault"**, and its extension the "Zentri Vault extension". The site
+   follows.
+5. **KyVerify ships as "Zentri Verify"**, and KyAuth as "Zentri Auth". This overrides the
+   KyVerify fold-in brief; kyverify PR #1 needs a follow-up rename.
+6. **Mail.** The encrypted outer subject is "[Encrypted] Email sent by Zentri Mail". Hosted
+   system mail comes from `Zentri Account <account@zentrimail.com>`, a monitored mailbox.
+   Alert subjects read "Zentri Account alert: …", and KySignOn disappears from all copy.
+7. **Products not in the table.** KyRecovery, KyDNS, KyYard, KyPulse, KyDash and KyQuickStart
+   stay Ky. Contacts and Tasks are features inside Zentri Mail and Zentri Calendar.
+8. **The site** is edited by hand, with a zentri-site test that checks its footer for
+   `operatorLine`.
+9. **The "Ky" theme name stays.**
+10. **Legal name.** "busnes.app LLC" wherever a legal name shows, in the same per-repo PRs.
+    The store developer-account names stay with the owner.
+11. **`~/KyDrive` stays.**
+12. **Authenticator labels.** New TOTP issuers and WebAuthn RP names apply to new enrolments
+    only. Mention it in the release notes.
+13. **The trademark.** The owner confirms clearance of "Zentri" and the "Zentri <Product>"
+    names before any store submission. Merging code does not wait for it.
 
 ## 8. What this spec does not do
 
 It changes no app repo, ships no art, and edits no store listing. Every change above lands in
-the per-repo PRs in §6, after the owner approves this document.
+the per-repo PRs in §6.
