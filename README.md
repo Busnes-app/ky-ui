@@ -574,7 +574,7 @@ client ID. The spec is `docs/specs/2026-11-29-zentri-branding.md`.
   the display name comes from `brand.json` and the identity stays as it is.
 - **CI.** Each consumer runs `node <ky-ui copy>/check-brand.mjs <dir>...` from its root. It
   fails on any old name (every product's `legacy` list, as a whole word) in tracked HTML,
-  manifests, TypeScript/JavaScript, Go and mail templates, outside comments, tests and the
+  manifests, TypeScript/JavaScript, Go and mail templates, outside whole-line and block comments, tests and the
   ky-ui copy. Exceptions go in `brand-allow.txt` at the root, one
   `path-regex:line-regex  # reason` per line; a line without a reason fails.
 

@@ -34,7 +34,7 @@ Based on 0.12.0. Follows the owner-approved Zentri branding spec
 old names, and the shared strings (`operatorLine`, `technologyLine`,
 `encryptedMailSubject`). New `src/check-brand.mjs`: run from a consumer's root with the
 directories to scan, it fails on any old product name in tracked user-facing files outside
-comments and tests, except the reasoned lines in `brand-allow.txt`. `sync-consumers.mjs`
+whole-line and block comments and tests (an inline `//` is still scanned), except the reasoned lines in `brand-allow.txt`. `sync-consumers.mjs`
 copies both. `shell.css` adds `.ky-auth-legal`, the sign-in screen's last line. README
 "Brand" gives the contract; the About example's "Developed by Busnes.app" becomes the
 brand line.
