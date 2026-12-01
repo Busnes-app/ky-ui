@@ -33,7 +33,22 @@ test('sync preflights all worktrees, rejects symlinks and detects drift', async 
   run();
   run('--check');
   const shipped = JSON.parse(await readFile(join(first, 'VERSION'), 'utf8')).files;
-  for (const file of ['appmarks.js', 'menu.js', 'menu.d.ts', 'update.js', 'update.d.ts', 'brand.json', 'check-brand.mjs']) assert.ok(shipped[file], file);
+  for (const file of ['appmarks.js', 'menu.js', 'menu.d.ts', 'update.js', 'update.d.ts', 'brand.json', 'brand-build.json', 'check-brand.mjs']) assert.ok(shipped[file], file);
+  const buildPath = join(first, 'brand-build.json');
+  const built = await readFile(buildPath, 'utf8');
+  const generate = (...args) => execFileSync(process.execPath, [fileURLToPath(new URL('../scripts/brand.mjs', import.meta.url)), ...args], { encoding: 'utf8' });
+  assert.equal(generate(), built);
+  const build = JSON.parse(built);
+  assert.equal(build.suite, 'Zentri.me');
+  assert.equal(build.strings.operatorLine, 'Operated by busnes.app LLC and built on Ky Technologies.');
+  assert.equal(build.strings.encryptedMailSubject, '[Encrypted] Email sent by Zentri.me Mail');
+  assert.deepEqual(build.products.kypost, {
+    title: 'Zentri.me Mail',
+    manifest: { name: 'Zentri.me Mail', short_name: 'Mail' },
+    native: { name: 'Zentri.me Mail', launcherLabel: 'Mail' },
+    store: { title: 'Zentri.me Mail' },
+  });
+  assert.equal(build.products['kyvault-extension'].manifest.short_name, 'Zentri.me');
   // The classic copy exposes the module's exports, unchanged, for synchronous head scripts.
   const window = {};
   runInNewContext(await readFile(join(first, 'themes-browser.js'), 'utf8'), { window });
@@ -65,6 +80,33 @@ test('sync preflights all worktrees, rejects symlinks and detects drift', async 
   run('--check', `--consumer=${entries[0][0]}`);
   assert.equal(await readFile(join(second, 'tokens.css'), 'utf8'), 'other work in progress');
   assert.throws(() => run('--consumer=unknown'), /Unknown consumer/);
+
+  const brand = JSON.parse(await readFile(join(first, 'brand.json'), 'utf8'));
+  brand.suite = "Northstar & O'Brien";
+  Object.assign(brand.products.kypost, { name: `${brand.suite} Mail`, short: 'Inbox', launcherLabel: 'Work Mail' });
+  const config = join(root, 'enterprise.json');
+  const configBytes = JSON.stringify(brand);
+  await writeFile(config, configBytes);
+  const scope = [`--consumer=${entries[0][0]}`, `--brand-config=${config}`];
+  run(...scope);
+  run('--check', ...scope);
+  execFileSync(process.execPath, [checker]);
+  assert.deepEqual(JSON.parse(await readFile(join(first, 'brand.json'), 'utf8')), brand);
+  const enterprise = await readFile(buildPath, 'utf8');
+  assert.equal(generate(config), enterprise);
+  const name = `${brand.suite} Mail`;
+  assert.deepEqual(JSON.parse(enterprise).products.kypost, {
+    title: name, manifest: { name, short_name: 'Inbox' },
+    native: { name, launcherLabel: 'Work Mail' }, store: { title: name },
+  });
+  delete brand.products.kypost.launcherLabel;
+  await writeFile(config, JSON.stringify(brand));
+  assert.throws(() => run(...scope), /kypost needs a name, short name and launcher label/);
+  assert.equal(await readFile(buildPath, 'utf8'), enterprise);
+  await writeFile(config, configBytes);
+  await writeFile(buildPath, built);
+  assert.throws(() => run('--check', ...scope), /Stale consumer file: .*brand-build\.json/);
+  assert.throws(() => execFileSync(process.execPath, [checker], { stdio: 'pipe' }), /brand-build\.json/);
 });
 
 test('check:suite and the colour gate run from a checkout path with spaces and accents', async t => {

@@ -11,18 +11,23 @@ test('the brand line is the zentri.me footer sentence without its subject', () =
   const footer = 'Zentri.me is operated by busnes.app LLC and built on Ky Technologies.';
   assert.equal(brand.strings.operatorLine, 'O' + footer.slice('Zentri.me is o'.length));
   assert.equal(brand.strings.technologyLine, 'Built on Ky Technologies.');
-  assert.equal(brand.strings.encryptedMailSubject, '[Encrypted] Email sent by Zentri Mail');
+  assert.equal(brand.strings.encryptedMailSubject, '[Encrypted] Email sent by Zentri.me Mail');
 });
 
-test('products keep their client IDs and get the approved Zentri names', () => {
-  const names = Object.fromEntries(Object.entries(brand.products).map(([id, p]) => [id, p.name]));
-  assert.deepEqual(names, {
-    kypost: 'Zentri Mail', kydrive: 'Zentri Drive', kycalendar: 'Zentri Calendar', kynotes: 'Zentri Notes',
-    kymessage: 'Zentri Chat', kyvault: 'Zentri Vault', kyidentity: 'Zentri Account', kyverify: 'Zentri Verify',
-    kyauth: 'Zentri Auth', 'kyvault-extension': 'Zentri Vault extension',
-  });
+test('the suite and products get the approved display and launcher names without changing IDs', () => {
+  assert.equal(brand.suite, 'Zentri.me');
+  assert.equal(brand.brand, 'zentri');
+  assert.equal(brand.site, 'https://zentri.me');
+  const labels = {
+    kypost: 'Mail', kydrive: 'Drive', kycalendar: 'Calendar', kynotes: 'Notes', kymessage: 'Chat',
+    kyvault: 'Vault', kyidentity: 'Account', kyverify: 'Verify', kyauth: 'Auth', 'kyvault-extension': 'Vault',
+  };
+  const names = Object.fromEntries(Object.entries(labels).map(([id, label]) => [id,
+    `Zentri.me ${label}${id === 'kyvault-extension' ? ' extension' : ''}`]));
+  assert.deepEqual(Object.fromEntries(Object.entries(brand.products).map(([id, p]) => [id, p.name])), names);
   for (const [id, p] of Object.entries(brand.products)) {
-    assert.ok(p.short && p.short.length <= 12, `${id} short name`);
+    assert.equal(p.launcherLabel, labels[id], `${id} launcher label`);
+    assert.equal(p.short, id === 'kyvault-extension' ? 'Zentri.me' : labels[id], `${id} short name`);
     assert.ok(p.legacy.length, `${id} legacy names`);
     for (const old of p.legacy) assert.ok(!Object.values(names).includes(old), `${id}: ${old} is a current name`);
   }
@@ -37,7 +42,7 @@ test('check-brand flags old names in user-facing files and honours reasoned exce
   await cp(new URL('../src/brand.json', import.meta.url), join(repo, 'web/src/ky-ui/brand.json'));
   const files = {
     'web/index.html': '<title>KyDrive</title>\n',
-    'web/src/App.tsx': "// KyDrive comment\nconst a = KyDriveApp;\nconst b = 'kydrive-key';\n/* KyDrive\n   block without stars */\n{/* KyDrive */}\n<!-- KyDrive -->\n/* KyDrive */\nconst c = 'https://kyidentity.example';\n<h1>Zentri Drive</h1>\n",
+    'web/src/App.tsx': "// KyDrive comment\nconst a = KyDriveApp;\nconst b = 'kydrive-key';\n/* KyDrive\n   block without stars */\n{/* KyDrive */}\n<!-- KyDrive -->\n/* KyDrive */\nconst c = 'https://kyidentity.example';\n<h1>Zentri.me Drive</h1>\n",
     'web/src/Login.tsx': "<p>Continue with KyIdentity</p>\n",
     'web/src/App.test.tsx': "expect('KyDrive')\n",
     'web/README.md': 'KyDrive\n',
@@ -106,7 +111,20 @@ test('check-brand flags old names in user-facing files and honours reasoned exce
   assert.doesNotMatch(result.stderr, /Login\.tsx/);
   assert.match(result.stderr, /index\.html/);
 
-  await writeFile(join(repo, 'web/index.html'), '<title>Zentri Drive</title>\n');
+  await writeFile(join(repo, 'web/index.html'), [
+    '<title>Zentri.me Drive</title><p>Welcome to Zentri.</p>',
+    '<p>Zentri users can share files.</p>',
+    '<p>Zentri’s products</p>',
+    '<p>Zentri.me Drive at Zentri.example or mail@Zentri.example</p>',
+    '<a href="https://example.test/Zentri">Help</a>',
+    '<a href="Zentri://account">Account</a>',
+    '<p data-brand="zentri" data-client="Zentri-Drive" id="Zentri_Drive">Operated by busnes.app LLC and built on Ky Technologies.</p>',
+  ].join('\n'));
+  result = run('web');
+  assert.equal(result.status, 1);
+  assert.deepEqual([...result.stderr.matchAll(/web\/index\.html:(\d+):/g)].map(match => match[1]), ['1', '2', '3']);
+
+  await writeFile(join(repo, 'web/index.html'), '<title>Zentri.me Drive</title>\n');
   result = run('web');
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /check-brand: 3 files clean/);
@@ -116,4 +134,15 @@ test('check-brand flags old names in user-facing files and honours reasoned exce
   await writeFile(join(repo, 'brand-allow.txt'), 'internal/config\\.go:DefaultAppName = "KyDrive"  # KyRecovery capsule identity\n', { flag: 'a' });
   assert.equal(run('web', 'internal').status, 0);
   assert.throws(() => execFileSync(process.execPath, ['web/src/ky-ui/check-brand.mjs'], { cwd: repo, stdio: 'pipe' }), /Usage/);
+
+  const enterprise = {
+    ...brand, brand: 'northstar', suite: 'Northstar',
+    products: { kydrive: { name: 'Northstar Drive', short: 'Drive', launcherLabel: 'Files', legacy: [] } },
+  };
+  await writeFile(join(repo, 'web/src/ky-ui/brand.json'), JSON.stringify(enterprise));
+  await writeFile(join(repo, 'web/index.html'), `<title>Northstar Drive</title><footer>${enterprise.strings.operatorLine}</footer>\n`);
+  result = run('web');
+  assert.equal(result.status, 0, result.stderr);
+  await writeFile(join(repo, 'web/index.html'), '<title>Zentri Drive</title>\n');
+  assert.match(run('web').stderr, /index\.html:1: <title>Zentri Drive/);
 });
