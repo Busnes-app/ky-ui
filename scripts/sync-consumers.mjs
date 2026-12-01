@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile, stat, lstat, realpath } from 'node:fs/promi
 import { createHash } from 'node:crypto';
 import { dirname, join, resolve, relative, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildBrand } from './brand.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const consumers = JSON.parse(await readFile(join(root, 'consumers.json'), 'utf8'));
@@ -9,11 +10,13 @@ const pkg = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
 let suite = resolve(root, '..');
 let check = false;
 let overrides = {};
+let brandConfig = join(root, 'src', 'brand.json');
 const selected = new Set();
 for (const arg of process.argv.slice(2)) {
   if (arg === '--check') check = true;
   else if (arg.startsWith('--root=')) suite = resolve(arg.slice(7));
   else if (arg.startsWith('--paths=')) overrides = JSON.parse(await readFile(resolve(arg.slice(8)), 'utf8'));
+  else if (arg.startsWith('--brand-config=')) brandConfig = resolve(arg.slice('--brand-config='.length));
   else if (arg.startsWith('--consumer=')) selected.add(arg.slice(11));
   else throw new Error(`Unknown argument: ${arg}`);
 }
@@ -26,7 +29,8 @@ for (const [key, path] of Object.entries(overrides)) {
   if (typeof path !== 'string' || !path) throw new Error(`Invalid checkout path: ${key}`);
 }
 const files = ['tokens.css', 'navigation.css', 'shell.css', 'appearance.css', 'appearance-themes.css', 'themes.js', 'themes.d.ts', 'theme.js', 'theme.d.ts', 'appmarks.js', 'appmarks.d.ts', 'menu.js', 'menu.d.ts', 'update.js', 'update.d.ts', 'check-vendor.mjs', 'brand.json', 'check-brand.mjs'];
-const bytes = Object.fromEntries(await Promise.all(files.map(async file => [file, await readFile(join(root, 'src', file))])));
+const bytes = Object.fromEntries(await Promise.all(files.map(async file => [file, await readFile(file === 'brand.json' ? brandConfig : join(root, 'src', file))])));
+bytes['brand-build.json'] = buildBrand(JSON.parse(bytes['brand.json']));
 // Palette previews and stylesheet-free consumers derive from the CSS source.
 const css = bytes['tokens.css'].toString();
 const palettes = {};
@@ -49,7 +53,7 @@ const themes = bytes['themes.js'].toString();
 const exported = [...themes.matchAll(/^export (?:const|function) (\w+)/gm)].map(match => match[1]);
 if (/^\s*import\b/m.test(themes) || themes.match(/^export\b/gm).length !== exported.length) throw new Error('themes.js must use only import-free `export const`/`export function`');
 bytes['themes-browser.js'] = Buffer.from(`// Generated from ky-ui themes.js; refresh with sync-consumers.mjs.\nwindow.kyThemes = (() => {\n'use strict';\n${themes.replace(/^export /gm, '')}\nreturn Object.freeze({ ${exported.join(', ')} });\n})();\n`);
-files.push('palettes.ts', 'palettes-browser.js', 'themes-browser.js');
+files.push('brand-build.json', 'palettes.ts', 'palettes-browser.js', 'themes-browser.js');
 const manifest = { version: pkg.version, source: 'https://github.com/Busnes-app/ky-ui', files: Object.fromEntries(files.map(file => [file, createHash('sha256').update(bytes[file]).digest('hex')])) };
 bytes.VERSION = Buffer.from(JSON.stringify(manifest, null, 2) + '\n');
 

@@ -1,6 +1,8 @@
 # Zentri branding: one brand config for every user-facing app
 
-Status: approved by the owner, 29 Nov 2026
+Status: approved by the owner, 29 Nov 2026. The 1 Dec 2026 decision supersedes the
+visible names and phone labels below: see the current [brand contract](../../README.md#brand)
+for Zentri.me names and build inputs. The inventory and stable-ID constraints still apply.
 
 Date: 2026-11-29. Owner decision of 29 Nov 2026. The owner answered every open question on
 29 Nov 2026; §7 records the answers, and the sections below already follow them.
