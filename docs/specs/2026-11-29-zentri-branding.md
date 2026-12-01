@@ -3,6 +3,8 @@
 Status: approved by the owner, 29 Nov 2026. The 1 Dec 2026 decision supersedes the
 visible names and phone labels below: see the current [brand contract](../../README.md#brand)
 for Zentri.me names and build inputs. The inventory and stable-ID constraints still apply.
+A second 1 Dec 2026 decision replaces the operator line and fixes the legal name (§Decision,
+Q10): busnes.app LLC has a d/b/a for Zentri.me.
 
 Date: 2026-11-29. Owner decision of 29 Nov 2026. The owner answered every open question on
 29 Nov 2026; §7 records the answers, and the sections below already follow them.
@@ -26,18 +28,21 @@ repo names. Self-hosters run the Zentri apps against their own Ky server.
 | KyAuth | `kyauth` | Zentri Auth |
 | KyVault browser extension | `kyvault-extension` | Zentri Vault extension |
 
-About and sign-in screens carry the line the zentri.me footer uses, exactly:
+About and sign-in screens carry the line the zentri.me footer uses, exactly (owner,
+1 Dec 2026, `strings.operatorLine`):
 
-> Operated by busnes.app LLC and built on Ky Technologies.
+> Zentri.me is a trade name of busnes.app LLC. Built on Ky Technologies.
 
 That line shows only where busnes.app LLC runs the install (Q2). Self-hosted installs show
 "Built on Ky Technologies." instead.
 
-The site's exact footer text is "Zentri.me is operated by busnes.app LLC and built on Ky
-Technologies." (zentri-site `index.html:387`, `pricing.html:278`, `founders.html:310`,
-`compare.html:431` @ c0a483c). The app line is that sentence without its "Zentri.me is"
-subject. The legal operator is busnes.app LLC, and "Ky Technologies" is the technology's
-name.
+The site footer is the same sentence, word for word, on every page that has a footer. It
+replaces "Operated by busnes.app LLC and built on Ky Technologies." in the apps and "Zentri.me
+is operated by busnes.app LLC and built on Ky Technologies." on the site. The legal entity is
+busnes.app LLC, which has a d/b/a (not a trademark: no ™ or ®) for Zentri.me. "Ky
+Technologies" is the technology's name. Legal pages, billing mail and receipts name both at
+first mention as "busnes.app LLC, doing business as Zentri.me" (`strings.legalName`), then
+"Zentri.me" (Q10).
 
 Hard rules:
 
@@ -75,7 +80,8 @@ tokens and the app marks to every web consumer.
   "technology": "Ky Technologies",
   "site": "https://zentri.me",
   "strings": {
-    "operatorLine": "Operated by busnes.app LLC and built on Ky Technologies.",
+    "operatorLine": "Zentri.me is a trade name of busnes.app LLC. Built on Ky Technologies.",
+    "legalName": "busnes.app LLC, doing business as Zentri.me",
     "technologyLine": "Built on Ky Technologies.",
     "encryptedMailSubject": "[Encrypted] Email sent by Zentri Mail"
   },
@@ -103,8 +109,9 @@ tokens and the app marks to every web consumer.
 - **`legacy`.** Feeds the CI check in §1.3. The `kyvault` list also carries the upstream
   "Vaultwarden"/"Bitwarden" names, because KyVault's user-facing copy still uses them (§2.9).
 - **`strings`.** Holds sentences that more than one repo must keep word for word.
-  - `operatorLine` must match the site. ky-ui's test compares it with the zentri-site footer
-    text minus "Zentri.me is" (§1.3).
+  - `operatorLine` must match the site footer exactly. ky-ui's test pins it, and zentri-site's
+    test compares its footers with its vendored `brand.json` (§1.3).
+  - `legalName` is the company at first mention on legal pages and in billing mail.
   - `encryptedMailSubject` is used by four repos today (§2.1).
 - **Product-specific copy stays in the product.** It reads its name from the config rather
   than repeating it. For example, "Unlock KyAuth" becomes `"Unlock " + brand.name`, or a
@@ -187,9 +194,11 @@ per-repo `brand-allow.txt`, one `path:regex  # reason` per line. Examples:
 An allow line without a reason fails the check. The allow file is reviewed like code, so
 every exception is visible in one place.
 
-The same check also guards the other direction: `operatorLine` must equal the zentri-site
-footer sentence minus "Zentri.me is". ky-ui's own test pins the expected string. It does not
-fetch the site in CI, so the site and the table are compared by hand at each site change (Q8).
+The same check also fails on the old "operated by busnes.app LLC" line. In the other
+direction, `operatorLine` must equal the zentri-site footer sentence. ky-ui's own test pins the
+expected string, and zentri-site's test checks every footer against its vendored copy. Neither
+fetches the other repo in CI, so they can land in either order; the site re-vendors after a
+change here (Q8).
 
 ## 2. Inventory per app repo
 
@@ -695,7 +704,8 @@ kymessages-desktop is a placeholder: README only (`README.md:1,3,9,13`).
 **Busnes.app-site @ e0a439a.** All Ky, with no "Zentri" anywhere. Page titles follow
 "KyX — Busnes.app" (`kypost.html:6`). It holds the icon masters ky-ui's
 `scripts/appmarks.mjs` reads. The only store links are KyAuth's (`kyidentity.html:80`). Its
-privacy page names a d/b/a operator rather than busnes.app LLC (`privacy.html:66`, Q10).
+privacy page names a d/b/a operator rather than busnes.app LLC (`privacy.html:66`). That is
+a separate business on its own site, unrelated to the Zentri.me d/b/a (Q10).
 
 **Self-host docs.** KyQuickStart @ b36f508 (`README.md`, `docs/guided-setup.md`) and
 ky-kubernetes @ 0645757 (`README.md`, `docs/*.md`) say Ky throughout. They stay Ky.
@@ -788,7 +798,8 @@ So **senders are configuration, not code.** The plan:
 | Push and desktop notifications | Titles from the brand name (`poller.go:2131`, `IncomingPush.kt:31`, `PushNotificationDispatcher.swift:155`, `NotificationDispatcher.cpp:69`, `sw.js`). | Same. |
 
 The operator line never appears in server-sent mail. A self-hosted server is not operated by
-busnes.app LLC (Q2).
+busnes.app LLC (Q2). Hosted billing mail (zentri-billing) names the company as
+`strings.legalName` (Q10).
 
 ## 6. Rollout plan
 
@@ -849,7 +860,7 @@ The draft asked 13 questions. The owner answered all of them on 29 Nov 2026:
    monochrome glyphs included.
 2. **Self-hosted installs.** Build-time override only (option b): replace `brand.json` and
    rebuild, for an Enterprise white-label later. Self-hosted installs show "Built on Ky
-   Technologies." (`strings.technologyLine`). "Operated by busnes.app LLC" shows only behind
+   Technologies." (`strings.technologyLine`). The operator line (`strings.operatorLine`) shows only behind
    one boolean server setting, off by default, that the hosted and Enterprise installs set;
    its env var keeps a `KY_` name. Native apps and extensions, which busnes.app publishes,
    keep the full line in About. No runtime product-name override. Per-org name and logo
@@ -868,6 +879,11 @@ The draft asked 13 questions. The owner answered all of them on 29 Nov 2026:
    `operatorLine`.
 9. **The "Ky" theme name stays.**
 10. **Legal name.** "busnes.app LLC" wherever a legal name shows, in the same per-repo PRs.
+    Updated 1 Dec 2026: busnes.app LLC has a d/b/a for Zentri.me. Legal pages, billing mail
+    and receipts say "busnes.app LLC, doing business as Zentri.me" (`strings.legalName`) at
+    first mention, then "Zentri.me"; the legal entity stays busnes.app LLC. The attribution
+    line is "Zentri.me is a trade name of busnes.app LLC. Built on Ky Technologies." A d/b/a is
+    not a trademark: no ™ or ®.
     The store developer-account names stay with the owner.
 11. **`~/KyDrive` stays.**
 12. **Authenticator labels.** New TOTP issuers and WebAuthn RP names apply to new enrolments

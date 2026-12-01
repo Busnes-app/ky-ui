@@ -13,6 +13,19 @@ identifiers when applicable. Pending PRs are not described as released fixes.
 
 ## Unreleased
 
+### 0.15.0 — d/b/a operator line (pending)
+
+Based on 0.14.0. Owner decision of 1 Dec 2026: busnes.app LLC has a d/b/a for Zentri.me.
+`strings.operatorLine` becomes "Zentri.me is a trade name of busnes.app LLC. Built on Ky
+Technologies.", the same sentence as the zentri.me footer. New `strings.legalName`, "busnes.app
+LLC, doing business as Zentri.me", names the company at first mention on legal pages and in
+billing mail. `check-brand.mjs` now also fails on the old "operated by busnes.app LLC" line.
+No ™ or ®: a d/b/a is not a trademark.
+
+Upgrade impact: resync the source copy. Apps that show `operatorLine` pick up the new line
+from `brand.json`; an app that hard-codes the old line in user-facing source fails
+`check-brand.mjs` until it reads `operatorLine` instead.
+
 ### 0.14.0 — Zentri.me display names (pending)
 
 Source revision: [`d33ef6d`](https://github.com/Busnes-app/ky-ui/commit/d33ef6d2fd05646004d3b9301106d932851425e1).

@@ -1,4 +1,5 @@
-// Fails when an old product name from brand.json shows in a user-facing file.
+// Fails when an old product name from brand.json, or the old operator line, shows in a
+// user-facing file.
 // Run from the repository root: node path/to/ky-ui/check-brand.mjs <dir>...
 // Exceptions live in brand-allow.txt at the root, one `path-regex:line-regex  # reason` per
 // line; both regexes match whole (path) or anywhere (line), and the reason is required.
@@ -13,6 +14,8 @@ if (!dirs.length || dirs.some(dir => dir.startsWith('-'))) throw new Error('Usag
 const legacy = [...new Set(Object.values(brand.products).flatMap(product => product.legacy))];
 const old = legacy.length ? new RegExp(`\\b(?:${legacy.map(name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`) : null;
 const oldSuite = /(?<![\w@.-])Zentri(?![\w@-]|\.[a-zA-Z\d])/;
+// The attribution line before 1 Dec 2026; strings.operatorLine replaces it.
+const oldOperator = /operated by busnes\.app LLC/i;
 const url = /\b(?:[a-z][\w+.-]*:\/\/|mailto:)[^\s"'`<>]+/gi;
 
 const allow = [];
@@ -72,13 +75,13 @@ for (const file of files) {
   for (const [index, raw] of (await readFile(file, 'utf8')).split('\n').entries()) {
     const line = code(raw, state);
     if (lineComment.test(line)) continue;
-    if (!old?.test(line) && !oldSuite.test(line.replace(url, ' '))) continue;
+    if (!old?.test(line) && !oldSuite.test(line.replace(url, ' ')) && !oldOperator.test(line)) continue;
     if (allow.some(([path, pattern]) => path.test(file) && pattern.test(line))) continue;
     found.push(`${file}:${index + 1}: ${raw.trim()}`);
   }
 }
 if (found.length) {
-  console.error(`Old product names in user-facing files (use brand.json, or allow with a reason in brand-allow.txt):\n${found.join('\n')}`);
+  console.error(`Old product names or operator line in user-facing files (use brand.json, or allow with a reason in brand-allow.txt):\n${found.join('\n')}`);
   process.exit(1);
 }
 console.log(`check-brand: ${files.length} files clean`);

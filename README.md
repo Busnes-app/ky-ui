@@ -577,13 +577,18 @@ November decision in `docs/specs/2026-11-29-zentri-branding.md`.
   the sync inventory can run `node /path/to/ky-ui/scripts/brand.mjs /path/to/brand.json`
   with Node 26 to get the same `brand-build.json` on stdout; omit the config path for the default.
 - **Brand line.** Sign-in `.ky-auth-legal` and the About dialog's first `.ky-about-meta`
-  show `strings.technologyLine` ("Built on Ky Technologies."). Only an install operated by
-  busnes.app LLC shows `strings.operatorLine` instead, behind one server setting that is off
-  by default.
+  show `strings.technologyLine` ("Built on Ky Technologies."). Only an install run by
+  busnes.app LLC shows `strings.operatorLine` ("Zentri.me is a trade name of busnes.app LLC.
+  Built on Ky Technologies.") instead, behind one server setting that is off by default.
+  Zentri.me is a d/b/a, not a trademark: never add ™ or ®.
+- **Legal name.** Legal pages, billing mail and receipts name the company as
+  `strings.legalName` ("busnes.app LLC, doing business as Zentri.me") at first mention,
+  then the suite name. The legal entity stays busnes.app LLC.
 - **Never from `KY_APP_NAME`.** In several servers it is the KyRecovery capsule identity, so
   the display name comes from `brand.json` and the identity stays as it is.
 - **CI.** Each consumer runs `node <ky-ui copy>/check-brand.mjs <dir>...` from its root. It
-  catches standalone `Zentri` and each product's `legacy` names in tracked HTML,
+  catches standalone `Zentri`, each product's `legacy` names and the old "operated by
+  busnes.app LLC" line in tracked HTML,
   manifests, TypeScript/JavaScript, Go and mail templates. `Zentri.me`, literal URLs and
   identifiers such as `zentri` aren't old suite branding. It skips whole-line and block
   comments, tests and the ky-ui copy. Exceptions go in `brand-allow.txt` at the root, one

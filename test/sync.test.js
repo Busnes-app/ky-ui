@@ -40,7 +40,8 @@ test('sync preflights all worktrees, rejects symlinks and detects drift', async 
   assert.equal(generate(), built);
   const build = JSON.parse(built);
   assert.equal(build.suite, 'Zentri.me');
-  assert.equal(build.strings.operatorLine, 'Operated by busnes.app LLC and built on Ky Technologies.');
+  assert.equal(build.strings.operatorLine, 'Zentri.me is a trade name of busnes.app LLC. Built on Ky Technologies.');
+  assert.equal(build.strings.legalName, 'busnes.app LLC, doing business as Zentri.me');
   assert.equal(build.strings.encryptedMailSubject, '[Encrypted] Email sent by Zentri.me Mail');
   assert.deepEqual(build.products.kypost, {
     title: 'Zentri.me Mail',

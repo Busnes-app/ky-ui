@@ -7,9 +7,11 @@ import { execFileSync, spawnSync } from 'node:child_process';
 
 const brand = JSON.parse(await readFile(new URL('../src/brand.json', import.meta.url), 'utf8'));
 
-test('the brand line is the zentri.me footer sentence without its subject', () => {
-  const footer = 'Zentri.me is operated by busnes.app LLC and built on Ky Technologies.';
-  assert.equal(brand.strings.operatorLine, 'O' + footer.slice('Zentri.me is o'.length));
+test('the brand line is the zentri.me footer sentence', () => {
+  // The owner's line of 1 Dec 2026: a d/b/a, not a trademark, so no ™ or ®.
+  assert.equal(brand.strings.operatorLine, 'Zentri.me is a trade name of busnes.app LLC. Built on Ky Technologies.');
+  assert.equal(brand.strings.legalName, 'busnes.app LLC, doing business as Zentri.me');
+  assert.doesNotMatch(JSON.stringify(brand), /[™®]|operated by busnes\.app/i);
   assert.equal(brand.strings.technologyLine, 'Built on Ky Technologies.');
   assert.equal(brand.strings.encryptedMailSubject, '[Encrypted] Email sent by Zentri.me Mail');
 });
@@ -118,11 +120,13 @@ test('check-brand flags old names in user-facing files and honours reasoned exce
     '<p>Zentri.me Drive at Zentri.example or mail@Zentri.example</p>',
     '<a href="https://example.test/Zentri">Help</a>',
     '<a href="Zentri://account">Account</a>',
-    '<p data-brand="zentri" data-client="Zentri-Drive" id="Zentri_Drive">Operated by busnes.app LLC and built on Ky Technologies.</p>',
+    '<p data-brand="zentri" data-client="Zentri-Drive" id="Zentri_Drive">Zentri.me is a trade name of busnes.app LLC. Built on Ky Technologies.</p>',
+    '<footer>Zentri.me is operated by busnes.app LLC and built on Ky Technologies.</footer>',
+    '<p class="ky-auth-legal">Operated by busnes.app LLC and built on Ky Technologies.</p>',
   ].join('\n'));
   result = run('web');
   assert.equal(result.status, 1);
-  assert.deepEqual([...result.stderr.matchAll(/web\/index\.html:(\d+):/g)].map(match => match[1]), ['1', '2', '3']);
+  assert.deepEqual([...result.stderr.matchAll(/web\/index\.html:(\d+):/g)].map(match => match[1]), ['1', '2', '3', '8', '9']);
 
   await writeFile(join(repo, 'web/index.html'), '<title>Zentri.me Drive</title>\n');
   result = run('web');
