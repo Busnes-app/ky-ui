@@ -13,6 +13,19 @@ identifiers when applicable. Pending PRs are not described as released fixes.
 
 ## Unreleased
 
+### 0.14.0 — Zentri.me display names (pending)
+
+Source revision: [`d33ef6d`](https://github.com/Busnes-app/ky-ui/commit/d33ef6d2fd05646004d3b9301106d932851425e1).
+The suite and all ten product names use Zentri.me. `brand.json` adds `launcherLabel`
+for plain phone icon labels, shortens the Vault extension's `short` to Zentri.me,
+and updates the encrypted mail subject. Identifiers, the operator line, palette and
+icons are unchanged. `check-brand.mjs` now catches standalone old suite branding.
+
+Upgrade impact: resync the source copy and rebuild the consumer's static branding
+from the new `brand-build.json`. Enterprise configs must supply `launcherLabel` for
+each product before generating or syncing. No dependency versions changed; the
+existing development-only advisory GHSA-ghv9-86vm-4v8m remains outside the source copy.
+
 ### Development tooling (pending)
 
 Tooling source revision: [`41343fc`](https://github.com/Busnes-app/ky-ui/commit/41343fc00ed5e039852cccb44ecd53b94d2963e4).
