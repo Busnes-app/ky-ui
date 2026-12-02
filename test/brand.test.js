@@ -121,6 +121,7 @@ test('check-brand flags old names in user-facing files and honours reasoned exce
     '<a href="https://example.test/Zentri">Help</a>',
     '<a href="Zentri://account">Account</a>',
     '<p data-brand="zentri" data-client="Zentri-Drive" id="Zentri_Drive">Krotri is operated by busnes.app LLC. Built on Ky Technologies.</p>',
+    "<p>Docs at Zentri.example and Zentri.media</p><script>const host = 'Zentri.example';</script>",
   ].join('\n'));
   result = run('web');
   assert.equal(result.status, 1);

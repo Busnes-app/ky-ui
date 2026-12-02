@@ -13,8 +13,9 @@ if (!dirs.length || dirs.some(dir => dir.startsWith('-'))) throw new Error('Usag
 const legacy = [...new Set(Object.values(brand.products).flatMap(product => product.legacy))];
 const old = legacy.length ? new RegExp(`\\b(?:${legacy.map(name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`) : null;
 // Any capitalised Zentri, Zentri.me included (renamed Krotri, 2 Dec 2026). Lowercase IDs such as
-// `zentri`, slugs (`Zentri-Drive`, `Zentri_Drive`), addresses and URLs pass.
-const oldSuite = /(?<![\w@.-])Zentri(?![\w@-])/;
+// `zentri`, slugs (`Zentri-Drive`, `Zentri_Drive`), addresses, URLs and other hostnames
+// (`Zentri.example`) pass.
+const oldSuite = /(?<![\w@.-])Zentri(?![\w@-]|\.(?!me\b)[a-zA-Z\d])/;
 const url = /\b(?:[a-z][\w+.-]*:\/\/|mailto:)[^\s"'`<>]+/gi;
 
 const allow = [];
