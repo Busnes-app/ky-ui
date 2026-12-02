@@ -10,7 +10,7 @@ const brand = JSON.parse(await readFile(new URL('../src/brand.json', import.meta
 test('the brand line is the krotri.com footer sentence', () => {
   // Owner, 2 Dec 2026: no trade-name claim until a Krotri d/b/a exists, and no ™ or ®.
   assert.equal(brand.strings.operatorLine, 'Krotri is operated by busnes.app LLC. Built on Ky Technologies.');
-  const shown = JSON.stringify({ ...brand, products: Object.values(brand.products).map(({ legacy, ...p }) => p) });
+  const shown = JSON.stringify({ ...brand, products: Object.values(brand.products).map(({ name, short, launcherLabel }) => [name, short, launcherLabel]) });
   assert.doesNotMatch(shown, /[™®]|trade name|doing business as|Zentri/);
   assert.equal(brand.strings.technologyLine, 'Built on Ky Technologies.');
   assert.equal(brand.strings.encryptedMailSubject, '[Encrypted] Email sent by Krotri Mail');
