@@ -1,8 +1,33 @@
 # Zentri branding: one brand config for every user-facing app
 
-Status: approved by the owner, 29 Nov 2026. The 1 Dec 2026 decision supersedes the
-visible names and phone labels below: see the current [brand contract](../../README.md#brand)
-for Zentri.me names and build inputs. The inventory and stable-ID constraints still apply.
+Status: approved by the owner, 29 Nov 2026. The 1 Dec 2026 decision superseded the
+visible names and phone labels below, and the 2 Dec 2026 decision (next section) renames the
+suite again, to **Krotri**: see the current [brand contract](../../README.md#brand) for names
+and build inputs. The inventory and stable-ID constraints still apply. "Zentri" and
+"Zentri.me" below are history; read them as Krotri.
+
+## Krotri (owner decision, 2 Dec 2026)
+
+- **Names.** The suite is **Krotri**, and the products are Krotri Mail, Drive, Calendar,
+  Notes, Chat, Vault, Account, Verify and Auth, plus the Krotri Vault extension (`short`
+  "Krotri"). Phone labels stay plain ("Mail", "Drive"…). The wordmark is the text "Krotri".
+- **Domains.** The site is https://krotri.com (`site`). Hosted user addresses are
+  `name@krotrimail.com`. The owner also holds krotri.app. zentri.me lapses with no redirect,
+  so nothing may depend on it.
+- **Operator line.** `strings.operatorLine` is "Krotri is operated by busnes.app LLC. Built on
+  Ky Technologies." The registered d/b/a is for "Zentri.me", not Krotri, so no copy claims a
+  trade name: legal pages name busnes.app LLC as the legal entity and Krotri as the service,
+  without "doing business as". No ™ or ®.
+- **FOLLOW-UP (Krotri d/b/a):** once the owner registers a Krotri d/b/a, set `operatorLine` to
+  "Krotri is a trade name of busnes.app LLC. Built on Ky Technologies." and name "busnes.app
+  LLC, doing business as Krotri" on legal pages and in billing mail.
+- **Encrypted subject.** `strings.encryptedMailSubject` is "[Encrypted] Email sent by Krotri
+  Mail".
+- **Slug and IDs stay.** The `brand` slug stays `zentri`: like the product IDs, it is a stable
+  identifier, not display text, and no consumer shows it. Repo names (`zentri-site`,
+  `zentri-billing`) also stay.
+- **Check.** `check-brand.mjs` refuses any capitalised "Zentri", "Zentri.me" included, in
+  user-facing files. Lowercase identifiers such as `zentri`, slugs, addresses and URLs pass.
 
 Date: 2026-11-29. Owner decision of 29 Nov 2026. The owner answered every open question on
 29 Nov 2026; §7 records the answers, and the sections below already follow them.
@@ -26,18 +51,17 @@ repo names. Self-hosters run the Zentri apps against their own Ky server.
 | KyAuth | `kyauth` | Zentri Auth |
 | KyVault browser extension | `kyvault-extension` | Zentri Vault extension |
 
-About and sign-in screens carry the line the zentri.me footer uses, exactly:
+About and sign-in screens carry the line the site footer uses, exactly (2 Dec 2026):
 
-> Operated by busnes.app LLC and built on Ky Technologies.
+> Krotri is operated by busnes.app LLC. Built on Ky Technologies.
 
 That line shows only where busnes.app LLC runs the install (Q2). Self-hosted installs show
 "Built on Ky Technologies." instead.
 
-The site's exact footer text is "Zentri.me is operated by busnes.app LLC and built on Ky
-Technologies." (zentri-site `index.html:387`, `pricing.html:278`, `founders.html:310`,
-`compare.html:431` @ c0a483c). The app line is that sentence without its "Zentri.me is"
-subject. The legal operator is busnes.app LLC, and "Ky Technologies" is the technology's
-name.
+The site footer is the same sentence, word for word (zentri-site, krotri.com). It replaces
+the November app line "Operated by busnes.app LLC and built on Ky Technologies." and the site's
+"Zentri.me is operated by busnes.app LLC and built on Ky Technologies." The legal operator is
+busnes.app LLC, and "Ky Technologies" is the technology's name.
 
 Hard rules:
 
@@ -103,8 +127,8 @@ tokens and the app marks to every web consumer.
 - **`legacy`.** Feeds the CI check in §1.3. The `kyvault` list also carries the upstream
   "Vaultwarden"/"Bitwarden" names, because KyVault's user-facing copy still uses them (§2.9).
 - **`strings`.** Holds sentences that more than one repo must keep word for word.
-  - `operatorLine` must match the site. ky-ui's test compares it with the zentri-site footer
-    text minus "Zentri.me is" (§1.3).
+  - `operatorLine` must match the site footer exactly. ky-ui's test pins it, and zentri-site's
+    test compares its footers with its vendored `brand.json` (§1.3).
   - `encryptedMailSubject` is used by four repos today (§2.1).
 - **Product-specific copy stays in the product.** It reads its name from the config rather
   than repeating it. For example, "Unlock KyAuth" becomes `"Unlock " + brand.name`, or a
@@ -188,8 +212,9 @@ An allow line without a reason fails the check. The allow file is reviewed like 
 every exception is visible in one place.
 
 The same check also guards the other direction: `operatorLine` must equal the zentri-site
-footer sentence minus "Zentri.me is". ky-ui's own test pins the expected string. It does not
-fetch the site in CI, so the site and the table are compared by hand at each site change (Q8).
+footer sentence. ky-ui's own test pins the expected string, and zentri-site's test checks its
+footers against its vendored copy. Neither fetches the other repo in CI, so they can land in
+either order; the site re-vendors after a change here (Q8).
 
 ## 2. Inventory per app repo
 
@@ -868,6 +893,8 @@ The draft asked 13 questions. The owner answered all of them on 29 Nov 2026:
    `operatorLine`.
 9. **The "Ky" theme name stays.**
 10. **Legal name.** "busnes.app LLC" wherever a legal name shows, in the same per-repo PRs.
+    Updated 2 Dec 2026: the service is Krotri and the legal entity busnes.app LLC, with no
+    "doing business as" until a Krotri d/b/a exists (see the Krotri section's FOLLOW-UP).
     The store developer-account names stay with the owner.
 11. **`~/KyDrive` stays.**
 12. **Authenticator labels.** New TOTP issuers and WebAuthn RP names apply to new enrolments

@@ -16,7 +16,7 @@ shared CSS/JS primitives.
 - **Design tokens & themes** (`tokens.css`, `theme.js`, `themes.js`, `themes-browser.js`): Busnes Light/Dark plus six light/dark theme pairs, type/spacing/control tokens, status tints, and optional [server default theme](#server-default-theme).
 - **Appearance picker** (`appearance.css`, `appearance-themes.css`): responsive native radio-card theme selector ([Appearance](#appearance)).
 - **Shared app shell** (`shell.css`, `navigation.css`, `menu.js`, `appmarks.js`, `update.js`): [app frame](#app-frame), [sign-in](#sign-in), [account footer](#account-footer-and-licence-line), [Settings menu](#settings-menu) & [Settings page](#settings-page), [app rail](#app-rail), [About dialog](#about-dialog), [page head](#page-head), [update notice](#update-notice), and [status pills](#status-vs-action).
-- **Brand** (`brand.json`, `check-brand.mjs`): the Zentri.me product names and brand line, and a CI check for old names ([Brand](#brand)).
+- **Brand** (`brand.json`, `check-brand.mjs`): the Krotri product names and brand line, and a CI check for old names ([Brand](#brand)).
 - **Design guidance**: the reusable [Ky suite UI skill](skills/ky-suite-ui/SKILL.md).
 
 See [CHANGELOG.md](CHANGELOG.md) for per-version additions and upgrade impact,
@@ -172,7 +172,7 @@ decorative and `aria-hidden="true"`; navigation icons are 16px.
 <div class="ky-app">
   <header class="ky-sidebar">
     <div class="ky-mobile-head">
-      <div class="ky-brand"><img src="/app-icon.png" width="28" height="28" alt=""><span>Zentri.me Notes</span></div>
+      <div class="ky-brand"><img src="/app-icon.png" width="28" height="28" alt=""><span>Krotri Notes</span></div>
       <div class="ky-mobile-actions">
         <div class="ky-menu">…</div> <!-- The Settings menu, as in the account footer. -->
         <form method="post" action="/logout">
@@ -232,7 +232,7 @@ decorative and `aria-hidden="true"`; navigation icons are 16px.
   <div class="ky-auth-body">
     <div class="ky-auth-brand">
       <img src="/app-icon.png" width="56" height="56" alt="">
-      <h1>Zentri.me Notes</h1>
+      <h1>Krotri Notes</h1>
       <p>Your notes, on your own server.</p>
     </div>
     <form class="ky-auth-card" method="post" action="/login">
@@ -464,10 +464,10 @@ rebuilds the marks from the site's icon masters (ImageMagick for the PNG ones).
 ### About dialog
 
 ```html
-<dialog class="ky-about" id="ky-about" aria-label="About Zentri.me Notes" closedby="any">
+<dialog class="ky-about" id="ky-about" aria-label="About Krotri Notes" closedby="any">
   <div class="ky-about-head">
     <div>
-      <h2 class="ky-about-name">Zentri.me Notes <span class="ky-about-version">v1.2.0</span></h2>
+      <h2 class="ky-about-name">Krotri Notes <span class="ky-about-version">v1.2.0</span></h2>
       <p class="ky-about-meta">Built on Ky Technologies.</p>
       <p class="ky-about-meta">&copy; 2026 &middot; Licensed under the MIT License</p>
     </div>
@@ -558,10 +558,11 @@ and danger are at least 10 apart from each other, and muted text (`--ink-muted`)
 
 ## Brand
 
-`src/brand.json` is the single source for the Zentri.me suite wordmark, product names,
-launcher labels and shared strings. Products are keyed by stable IDs; the brand slug, site
-URL and those IDs have not changed. These names and phone launcher labels supersede the
-November decision in `docs/specs/2026-11-29-zentri-branding.md`.
+`src/brand.json` is the single source for the Krotri suite wordmark, product names,
+launcher labels and shared strings. Products are keyed by stable IDs; the brand slug
+(`zentri`) and those IDs have not changed, while the suite, names and `site`
+(https://krotri.com) follow the owner's Krotri decision of 2 Dec 2026, recorded at the top of
+`docs/specs/2026-11-29-zentri-branding.md`.
 
 - **Names.** The brand row, sign-in, About and `watchForUpdate({ name })` use
   `products.<id>.name`. Use `launcherLabel` for the name under the phone icon (e.g. `Mail`),
@@ -578,14 +579,15 @@ November decision in `docs/specs/2026-11-29-zentri-branding.md`.
   with Node 26 to get the same `brand-build.json` on stdout; omit the config path for the default.
 - **Brand line.** Sign-in `.ky-auth-legal` and the About dialog's first `.ky-about-meta`
   show `strings.technologyLine` ("Built on Ky Technologies."). Only an install operated by
-  busnes.app LLC shows `strings.operatorLine` instead, behind one server setting that is off
-  by default.
+  busnes.app LLC shows `strings.operatorLine` ("Krotri is operated by busnes.app LLC. Built on
+  Ky Technologies.") instead, behind one server setting that is off by default. It claims no
+  trade name and carries no ™ or ®; the spec records the follow-up for a Krotri d/b/a.
 - **Never from `KY_APP_NAME`.** In several servers it is the KyRecovery capsule identity, so
   the display name comes from `brand.json` and the identity stays as it is.
 - **CI.** Each consumer runs `node <ky-ui copy>/check-brand.mjs <dir>...` from its root. It
-  catches standalone `Zentri` and each product's `legacy` names in tracked HTML,
-  manifests, TypeScript/JavaScript, Go and mail templates. `Zentri.me`, literal URLs and
-  identifiers such as `zentri` aren't old suite branding. It skips whole-line and block
+  catches any capitalised `Zentri` (`Zentri.me` included) and each product's `legacy` names
+  in tracked HTML, manifests, TypeScript/JavaScript, Go and mail templates. Literal URLs,
+  addresses and identifiers such as `zentri` aren't old suite branding. It skips whole-line and block
   comments, tests and the ky-ui copy. Exceptions go in `brand-allow.txt` at the root, one
   `path-regex:line-regex  # reason` per line; a line without a reason fails.
 

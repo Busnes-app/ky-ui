@@ -7,27 +7,29 @@ import { execFileSync, spawnSync } from 'node:child_process';
 
 const brand = JSON.parse(await readFile(new URL('../src/brand.json', import.meta.url), 'utf8'));
 
-test('the brand line is the zentri.me footer sentence without its subject', () => {
-  const footer = 'Zentri.me is operated by busnes.app LLC and built on Ky Technologies.';
-  assert.equal(brand.strings.operatorLine, 'O' + footer.slice('Zentri.me is o'.length));
+test('the brand line is the krotri.com footer sentence', () => {
+  // Owner, 2 Dec 2026: no trade-name claim until a Krotri d/b/a exists, and no ™ or ®.
+  assert.equal(brand.strings.operatorLine, 'Krotri is operated by busnes.app LLC. Built on Ky Technologies.');
+  const shown = JSON.stringify({ ...brand, products: Object.values(brand.products).map(({ legacy, ...p }) => p) });
+  assert.doesNotMatch(shown, /[™®]|trade name|doing business as|Zentri/);
   assert.equal(brand.strings.technologyLine, 'Built on Ky Technologies.');
-  assert.equal(brand.strings.encryptedMailSubject, '[Encrypted] Email sent by Zentri.me Mail');
+  assert.equal(brand.strings.encryptedMailSubject, '[Encrypted] Email sent by Krotri Mail');
 });
 
 test('the suite and products get the approved display and launcher names without changing IDs', () => {
-  assert.equal(brand.suite, 'Zentri.me');
+  assert.equal(brand.suite, 'Krotri');
   assert.equal(brand.brand, 'zentri');
-  assert.equal(brand.site, 'https://zentri.me');
+  assert.equal(brand.site, 'https://krotri.com');
   const labels = {
     kypost: 'Mail', kydrive: 'Drive', kycalendar: 'Calendar', kynotes: 'Notes', kymessage: 'Chat',
     kyvault: 'Vault', kyidentity: 'Account', kyverify: 'Verify', kyauth: 'Auth', 'kyvault-extension': 'Vault',
   };
   const names = Object.fromEntries(Object.entries(labels).map(([id, label]) => [id,
-    `Zentri.me ${label}${id === 'kyvault-extension' ? ' extension' : ''}`]));
+    `Krotri ${label}${id === 'kyvault-extension' ? ' extension' : ''}`]));
   assert.deepEqual(Object.fromEntries(Object.entries(brand.products).map(([id, p]) => [id, p.name])), names);
   for (const [id, p] of Object.entries(brand.products)) {
     assert.equal(p.launcherLabel, labels[id], `${id} launcher label`);
-    assert.equal(p.short, id === 'kyvault-extension' ? 'Zentri.me' : labels[id], `${id} short name`);
+    assert.equal(p.short, id === 'kyvault-extension' ? 'Krotri' : labels[id], `${id} short name`);
     assert.ok(p.legacy.length, `${id} legacy names`);
     for (const old of p.legacy) assert.ok(!Object.values(names).includes(old), `${id}: ${old} is a current name`);
   }
@@ -42,7 +44,7 @@ test('check-brand flags old names in user-facing files and honours reasoned exce
   await cp(new URL('../src/brand.json', import.meta.url), join(repo, 'web/src/ky-ui/brand.json'));
   const files = {
     'web/index.html': '<title>KyDrive</title>\n',
-    'web/src/App.tsx': "// KyDrive comment\nconst a = KyDriveApp;\nconst b = 'kydrive-key';\n/* KyDrive\n   block without stars */\n{/* KyDrive */}\n<!-- KyDrive -->\n/* KyDrive */\nconst c = 'https://kyidentity.example';\n<h1>Zentri.me Drive</h1>\n",
+    'web/src/App.tsx': "// KyDrive comment\nconst a = KyDriveApp;\nconst b = 'kydrive-key';\n/* KyDrive\n   block without stars */\n{/* KyDrive */}\n<!-- KyDrive -->\n/* KyDrive */\nconst c = 'https://kyidentity.example';\n<h1>Krotri Drive</h1>\n",
     'web/src/Login.tsx': "<p>Continue with KyIdentity</p>\n",
     'web/src/App.test.tsx': "expect('KyDrive')\n",
     'web/README.md': 'KyDrive\n',
@@ -105,26 +107,26 @@ test('check-brand flags old names in user-facing files and honours reasoned exce
   await writeFile(join(repo, 'brand-allow.txt'), 'web/src/Login:KyIdentity  # wrong path\nsrc/Login\\.tsx:KyIdentity  # partial path\n');
   assert.match(run('web').stderr, /Login\.tsx:1/);
 
-  await writeFile(join(repo, 'brand-allow.txt'), '# Exceptions\nweb/src/Login\\.tsx:KyIdentity  # SSO button, Zentri Account PR\n');
+  await writeFile(join(repo, 'brand-allow.txt'), '# Exceptions\nweb/src/Login\\.tsx:KyIdentity  # SSO button, Krotri Account PR\n');
   result = run('web');
   assert.equal(result.status, 1);
   assert.doesNotMatch(result.stderr, /Login\.tsx/);
   assert.match(result.stderr, /index\.html/);
 
   await writeFile(join(repo, 'web/index.html'), [
-    '<title>Zentri.me Drive</title><p>Welcome to Zentri.</p>',
+    '<title>Krotri Drive</title><p>Welcome to Zentri.</p>',
     '<p>Zentri users can share files.</p>',
     '<p>Zentri’s products</p>',
-    '<p>Zentri.me Drive at Zentri.example or mail@Zentri.example</p>',
+    '<p>Zentri.me Drive at krotri.example or mail@Zentri.example</p>',
     '<a href="https://example.test/Zentri">Help</a>',
     '<a href="Zentri://account">Account</a>',
-    '<p data-brand="zentri" data-client="Zentri-Drive" id="Zentri_Drive">Operated by busnes.app LLC and built on Ky Technologies.</p>',
+    '<p data-brand="zentri" data-client="Zentri-Drive" id="Zentri_Drive">Krotri is operated by busnes.app LLC. Built on Ky Technologies.</p>',
   ].join('\n'));
   result = run('web');
   assert.equal(result.status, 1);
-  assert.deepEqual([...result.stderr.matchAll(/web\/index\.html:(\d+):/g)].map(match => match[1]), ['1', '2', '3']);
+  assert.deepEqual([...result.stderr.matchAll(/web\/index\.html:(\d+):/g)].map(match => match[1]), ['1', '2', '3', '4']);
 
-  await writeFile(join(repo, 'web/index.html'), '<title>Zentri.me Drive</title>\n');
+  await writeFile(join(repo, 'web/index.html'), '<title>Krotri Drive</title>\n');
   result = run('web');
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /check-brand: 3 files clean/);

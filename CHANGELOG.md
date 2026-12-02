@@ -13,6 +13,19 @@ identifiers when applicable. Pending PRs are not described as released fixes.
 
 ## Unreleased
 
+### 0.15.0 — Krotri (pending)
+
+Based on 0.14.0. Owner decision of 2 Dec 2026: the suite is renamed **Krotri**. `brand.json`
+sets `suite` to Krotri, every product name to "Krotri …" (the Vault extension's `short` to
+Krotri), `site` to https://krotri.com, `encryptedMailSubject` to "[Encrypted] Email sent by
+Krotri Mail" and `operatorLine` to "Krotri is operated by busnes.app LLC. Built on Ky
+Technologies." The `brand` slug `zentri`, product IDs and launcher labels are unchanged.
+`check-brand.mjs` now refuses any capitalised "Zentri", "Zentri.me" included.
+
+Upgrade impact: resync the source copy and rebuild static branding from `brand-build.json`.
+A consumer that still shows "Zentri.me" in user-facing source fails `check-brand.mjs` until
+it reads the names from `brand.json`. Hosted links to zentri.me must move to krotri.com.
+
 ### 0.14.0 — Zentri.me display names (pending)
 
 Source revision: [`d33ef6d`](https://github.com/Busnes-app/ky-ui/commit/d33ef6d2fd05646004d3b9301106d932851425e1).
