@@ -39,16 +39,16 @@ test('sync preflights all worktrees, rejects symlinks and detects drift', async 
   const generate = (...args) => execFileSync(process.execPath, [fileURLToPath(new URL('../scripts/brand.mjs', import.meta.url)), ...args], { encoding: 'utf8' });
   assert.equal(generate(), built);
   const build = JSON.parse(built);
-  assert.equal(build.suite, 'Zentri.me');
-  assert.equal(build.strings.operatorLine, 'Operated by busnes.app LLC and built on Ky Technologies.');
-  assert.equal(build.strings.encryptedMailSubject, '[Encrypted] Email sent by Zentri.me Mail');
+  assert.equal(build.suite, 'Krotri');
+  assert.equal(build.strings.operatorLine, 'Krotri is operated by busnes.app LLC. Built on Ky Technologies.');
+  assert.equal(build.strings.encryptedMailSubject, '[Encrypted] Email sent by Krotri Mail');
   assert.deepEqual(build.products.kypost, {
-    title: 'Zentri.me Mail',
-    manifest: { name: 'Zentri.me Mail', short_name: 'Mail' },
-    native: { name: 'Zentri.me Mail', launcherLabel: 'Mail' },
-    store: { title: 'Zentri.me Mail' },
+    title: 'Krotri Mail',
+    manifest: { name: 'Krotri Mail', short_name: 'Mail' },
+    native: { name: 'Krotri Mail', launcherLabel: 'Mail' },
+    store: { title: 'Krotri Mail' },
   });
-  assert.equal(build.products['kyvault-extension'].manifest.short_name, 'Zentri.me');
+  assert.equal(build.products['kyvault-extension'].manifest.short_name, 'Krotri');
   // The classic copy exposes the module's exports, unchanged, for synchronous head scripts.
   const window = {};
   runInNewContext(await readFile(join(first, 'themes-browser.js'), 'utf8'), { window });
