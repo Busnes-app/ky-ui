@@ -24,8 +24,8 @@ and build inputs. The inventory and stable-ID constraints still apply. "Zentri" 
 - **Encrypted subject.** `strings.encryptedMailSubject` is "[Encrypted] Email sent by Krotri
   Mail".
 - **Slug and IDs stay.** The `brand` slug stays `zentri`: like the product IDs, it is a stable
-  identifier, not display text, and no consumer shows it. Repo names (`zentri-site`,
-  `zentri-billing`) also stay.
+  identifier, not display text, and no consumer shows it. Repo names stay too (`zentri-billing`), except
+  that the owner renamed the site repo `zentri-site` to `krotri-site` on 2 Dec 2026.
 - **Check.** `check-brand.mjs` refuses any capitalised "Zentri", "Zentri.me" included, in
   user-facing files. Lowercase identifiers such as `zentri`, slugs, addresses and URLs pass.
 
@@ -58,7 +58,7 @@ About and sign-in screens carry the line the site footer uses, exactly (2 Dec 20
 That line shows only where busnes.app LLC runs the install (Q2). Self-hosted installs show
 "Built on Ky Technologies." instead.
 
-The site footer is the same sentence, word for word (zentri-site, krotri.com). It replaces
+The site footer is the same sentence, word for word (krotri-site, krotri.com). It replaces
 the November app line "Operated by busnes.app LLC and built on Ky Technologies." and the site's
 "Zentri.me is operated by busnes.app LLC and built on Ky Technologies." The legal operator is
 busnes.app LLC, and "Ky Technologies" is the technology's name.
@@ -127,7 +127,7 @@ tokens and the app marks to every web consumer.
 - **`legacy`.** Feeds the CI check in §1.3. The `kyvault` list also carries the upstream
   "Vaultwarden"/"Bitwarden" names, because KyVault's user-facing copy still uses them (§2.9).
 - **`strings`.** Holds sentences that more than one repo must keep word for word.
-  - `operatorLine` must match the site footer exactly. ky-ui's test pins it, and zentri-site's
+  - `operatorLine` must match the site footer exactly. ky-ui's test pins it, and krotri-site's
     test compares its footers with its vendored `brand.json` (§1.3).
   - `encryptedMailSubject` is used by four repos today (§2.1).
 - **Product-specific copy stays in the product.** It reads its name from the config rather
@@ -211,8 +211,8 @@ per-repo `brand-allow.txt`, one `path:regex  # reason` per line. Examples:
 An allow line without a reason fails the check. The allow file is reviewed like code, so
 every exception is visible in one place.
 
-The same check also guards the other direction: `operatorLine` must equal the zentri-site
-footer sentence. ky-ui's own test pins the expected string, and zentri-site's test checks its
+The same check also guards the other direction: `operatorLine` must equal the krotri-site
+footer sentence. ky-ui's own test pins the expected string, and krotri-site's test checks its
 footers against its vendored copy. Neither fetches the other repo in CI, so they can land in
 either order; the site re-vendors after a change here (Q8).
 
@@ -705,7 +705,7 @@ kymessages-desktop is a placeholder: README only (`README.md:1,3,9,13`).
 
 ### 2.15 Sites, self-host docs and other repos
 
-**zentri-site @ c0a483c.**
+**zentri-site (now krotri-site) @ c0a483c.**
 - It carries the operator line on four pages (§Decision). The line is missing from the
   footers of `privacy.html:115-130`, `eula.html:124-139`, `refund.html:94-109` and
   `404.html:42-57`.
@@ -889,7 +889,7 @@ The draft asked 13 questions. The owner answered all of them on 29 Nov 2026:
    Alert subjects read "Zentri Account alert: …", and KySignOn disappears from all copy.
 7. **Products not in the table.** KyRecovery, KyDNS, KyYard, KyPulse, KyDash and KyQuickStart
    stay Ky. Contacts and Tasks are features inside Zentri Mail and Zentri Calendar.
-8. **The site** is edited by hand, with a zentri-site test that checks its footer for
+8. **The site** is edited by hand, with a krotri-site test that checks its footer for
    `operatorLine`.
 9. **The "Ky" theme name stays.**
 10. **Legal name.** "busnes.app LLC" wherever a legal name shows, in the same per-repo PRs.
