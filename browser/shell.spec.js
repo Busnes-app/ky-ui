@@ -166,7 +166,7 @@ test.describe('on a touch screen', () => {
 test('the About version reads in every palette half', async ({ page }) => {
   await page.goto('/');
   const ids = await page.locator('.ky-appearance-radio').evaluateAll(els => els.map(el => el.value).filter(id => id !== 'system' && !id.endsWith('-pair')));
-  expect(ids).toHaveLength(12);
+  expect(ids).toHaveLength(14);
   for (const id of ids) {
     await page.locator('#theme').selectOption(id);
     const ratio = await page.locator('.ky-about-version').evaluate(el => {
@@ -276,7 +276,7 @@ test('long names never overflow the footer in any palette half', async ({ page }
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const ids = await page.locator('.ky-appearance-radio').evaluateAll(els => els.map(el => el.value).filter(id => id !== 'system' && !id.endsWith('-pair')));
-  expect(ids).toHaveLength(12);
+  expect(ids).toHaveLength(14);
   for (const id of ids) {
     await page.locator('#theme').selectOption(id);
     const fit = await page.locator('.ky-sidebar .ky-user').evaluate(el => {

@@ -72,13 +72,13 @@ test('sync preflights all worktrees, rejects symlinks and detects drift', async 
   for (const name of ['SYSTEM_THEME', 'THEME_CATALOG', 'THEME_PALETTES', 'THEME_VARIABLES']) {
     assert.equal(JSON.stringify(window.kyThemes[name]), JSON.stringify(themes[name]), name);
   }
-  assert.equal(window.kyThemes.findTheme('Cliffs').id, 'white-cliffs');
+  assert.equal(window.kyThemes.findTheme('Current').id, 'dark-matter');
   const props = new Map();
   const html = { style: { setProperty: (k, v) => props.set(k, v), removeProperty: k => props.delete(k), colorScheme: '' } };
-  assert.equal(window.kyThemes.applyThemeVariables('Ocean', html), 'dark');
-  assert.equal(props.get('--bg'), '#0f1b24');
-  assert.equal(window.kyThemes.setServerDefaultTheme('ocean-pair'), 'ocean-pair');
-  assert.equal(window.kyThemes.chooseTheme(null), 'ocean-pair', 'the classic copy keeps its own server default');
+  assert.equal(window.kyThemes.applyThemeVariables('Keystone Dark', html), 'dark');
+  assert.equal(props.get('--bg'), '#13141f');
+  assert.equal(window.kyThemes.setServerDefaultTheme('heather-pair'), 'heather-pair');
+  assert.equal(window.kyThemes.chooseTheme(null), 'heather-pair', 'the classic copy keeps its own server default');
   assert.throws(() => run('--check', '--consumer=unknown'), /Unknown consumer/);
   const checker = join(first, 'check-vendor.mjs');
   execFileSync(process.execPath, [checker]);
@@ -139,5 +139,5 @@ test('check:suite and the colour gate run from a checkout path with spaces and a
   await writeFile(join(root, 'consumers.json'), '{}');
   const out = execFileSync(process.execPath, [join(root, 'scripts/check-suite.mjs')], { encoding: 'utf8' });
   assert.match(out, /Checked 0 consumers/);
-  assert.match(execFileSync(process.execPath, [join(root, 'scripts/check-status-colours.mjs')], { encoding: 'utf8' }), /checks pass across 12 halves/);
+  assert.match(execFileSync(process.execPath, [join(root, 'scripts/check-status-colours.mjs')], { encoding: 'utf8' }), /checks pass across 14 halves/);
 });

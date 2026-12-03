@@ -1,4 +1,4 @@
-// Status colour gate for all twelve halves: WCAG text contrast on bg and panel, pill text on
+// Status colour gate for all catalog halves: WCAG text contrast on bg and panel, pill text on
 // its soft tint, CIEDE2000 distance between the accent and each status colour, and muted
 // text contrast on bg, panel, hover and sidebar.
 import { readFileSync } from 'node:fs';
