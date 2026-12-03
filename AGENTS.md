@@ -18,7 +18,7 @@ Provide the shared browser design language for Ky* web products: Busnes Light/Da
 - `consumers.json` lists the active product repositories and `ky-server-base`; `scripts/sync-consumers.mjs` validates their worktrees before copying shared assets, generated palette previews, the classic catalog copy `themes-browser.js` (from `src/themes.js`), and a version/hash manifest.
 - Product repositories own their page layouts, routes, product-specific components, and backend assets.
 - `skills/` owns the reusable suite design skill.
-- `scripts/check-suite.mjs` checks public consumer default branches read-only with credential helpers disabled; no consumer code runs. Archived products stay outside the active inventory; no cross-repository private token is used.
+- `scripts/check-suite.mjs` checks public consumer default branches read-only with credential helpers disabled; no consumer code runs. Private consumers (`zentri-billing`) are skipped there and run the same `--check` in their own CI. Archived products stay outside the active inventory; no cross-repository private token is used.
 
 ## Local Contracts
 
