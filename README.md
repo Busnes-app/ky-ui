@@ -16,7 +16,7 @@ shared CSS/JS primitives.
 - **Design tokens & themes** (`tokens.css`, `theme.js`, `themes.js`, `themes-browser.js`): Busnes Light/Dark plus six light/dark theme pairs, type/spacing/control tokens, status tints, and optional [server default theme](#server-default-theme).
 - **Appearance picker** (`appearance.css`, `appearance-themes.css`): responsive native radio-card theme selector ([Appearance](#appearance)).
 - **Shared app shell** (`shell.css`, `navigation.css`, `menu.js`, `appmarks.js`, `update.js`): [app frame](#app-frame), [sign-in](#sign-in), [account footer](#account-footer-and-licence-line), [Settings menu](#settings-menu) & [Settings page](#settings-page), [app rail](#app-rail), [About dialog](#about-dialog), [page head](#page-head), [update notice](#update-notice), and [status pills](#status-vs-action).
-- **Brand** (`brand.json`, `check-brand.mjs`): the Krotri product names and brand line, and a CI check for old names ([Brand](#brand)).
+- **Brand** (`brand.json`, `brand-krotri.json`, `check-brand.mjs`): build-time display names and a CI check for wrong-brand output ([Brand](#brand)).
 - **Design guidance**: the reusable [Ky suite UI skill](skills/ky-suite-ui/SKILL.md).
 
 See [CHANGELOG.md](CHANGELOG.md) for per-version additions and upgrade impact,
@@ -134,21 +134,23 @@ names and mode labels wrap normally, without product-specific nowrap or clipping
 
 KyIdentity's administrator picks one suite-wide default theme. It applies to every user who
 has not saved a choice; a saved choice, Match system included, always wins. There is no lock.
-The order is: the saved choice (when the catalog knows it), then the server default, then
-Match system (Busnes following the OS).
+The order is: the saved choice (when the catalog knows it), then the configured suite
+default, then the build profile's `defaultTheme`, then Match system (Busnes following the OS).
 
 ```js
-import { chooseTheme, setServerDefaultTheme } from './ky-ui/themes.js';
+import { canonicalChoice, chooseTheme, setServerDefaultTheme } from './ky-ui/themes.js';
 
-setServerDefaultTheme(defaultTheme); // a catalog ID, or null; unknown values clear it
+const suiteChoice = suiteDefaultTheme === 'system' ? undefined : canonicalChoice(suiteDefaultTheme);
+setServerDefaultTheme(suiteChoice ?? brand.defaultTheme);
 applyProductTheme(chooseTheme(readChoice(PRODUCT_THEME_KEY)));
 ```
 
-`defaultTheme` is the value of KyIdentity's public `GET /api/appearance`
-(`{"defaultTheme":"ocean-pair"}`; `system` when unset). The app's own backend fetches it
-(it already calls KyIdentity) and hands it to the page: server-render it into an
-attribute such as `<html data-ky-default-theme="ocean-pair">` for first paint, or serve
-it from a same-origin route. ky-ui never fetches, so no product needs a cross-origin
+`suiteDefaultTheme` comes from KyIdentity's public `GET /api/appearance`
+(`{"defaultTheme":"nord-pair"}`). Identity returns `system` when the admin clears the
+suite setting; that means use the profile default, not that the user saved Match system.
+`brand` is the selected profile or its generated inputs. The app's own backend fetches
+Identity's setting and hands it to the page: server-render it into an attribute such as
+`<html data-ky-default-theme="nord-pair">` for first paint, or serve it from a same-origin route. ky-ui never fetches, so no product needs a cross-origin
 `connect-src`, and the value only ever selects a catalog entry. `setServerDefaultTheme`
 canonicalises names and aliases, returns the ID it kept or null, and is kept for the page
 only. Saving a choice keeps using the product's own key. `chooseTheme` with no server
@@ -172,7 +174,7 @@ decorative and `aria-hidden="true"`; navigation icons are 16px.
 <div class="ky-app">
   <header class="ky-sidebar">
     <div class="ky-mobile-head">
-      <div class="ky-brand"><img src="/app-icon.png" width="28" height="28" alt=""><span>Krotri Notes</span></div>
+      <div class="ky-brand"><img src="/app-icon.png" width="28" height="28" alt=""><span>KyNotes</span></div>
       <div class="ky-mobile-actions">
         <div class="ky-menu">…</div> <!-- The Settings menu, as in the account footer. -->
         <form method="post" action="/logout">
@@ -558,38 +560,70 @@ and danger are at least 10 apart from each other, and muted text (`--ink-muted`)
 
 ## Brand
 
-`src/brand.json` is the single source for the Krotri suite wordmark, product names,
-launcher labels and shared strings. Products are keyed by stable IDs; the brand slug
-(`zentri`) and those IDs have not changed, while the suite, names and `site`
-(https://krotri.com) follow the owner's Krotri decision of 2 Dec 2026, recorded at the top of
-`docs/specs/2026-11-29-zentri-branding.md`.
+**Ky is the default.** Use Krotri only in our hosted multi-tenant Platform builds and
+native builds for Google Play, the App Store and the Microsoft Store. Public and self-hosted
+servers, F-Droid, GitHub releases, Flatpak and sideloads use Ky. See the
+[owner decision](docs/specs/2026-11-29-zentri-branding.md#build-profiles-owner-decision-3-dec-2026).
 
-- **Names.** The brand row, sign-in, About and `watchForUpdate({ name })` use
-  `products.<id>.name`. Use `launcherLabel` for the name under the phone icon (e.g. `Mail`),
-  not for the in-app or store name. A PWA or extension uses `short` for manifest `short_name`.
-- **Build inputs.** Sync ships `brand.json`, `check-brand.mjs` and the generated
-  `brand-build.json` under the same `VERSION` manifest. Use `products.<id>.title` for HTML,
-  merge `.manifest` into existing manifest metadata, use `.native.name` and
-  `.native.launcherLabel` for native resource values, and use `.store.title` for the store
-  listing. `suite` is the suite wordmark and `strings` carries shared copy. Keep existing IDs,
-  product-specific descriptions and platform formatting in the consumer build.
-- **Enterprise.** Pass `--brand-config=/path/to/brand.json` to sync and to its `--check`
-  to use one replacement config for both runtime strings and static inputs. A build outside
-  the sync inventory can run `node /path/to/ky-ui/scripts/brand.mjs /path/to/brand.json`
-  with Node 26 to get the same `brand-build.json` on stdout; omit the config path for the default.
-- **Brand line.** Sign-in `.ky-auth-legal` and the About dialog's first `.ky-about-meta`
-  show `strings.technologyLine` ("Built on Ky Technologies."). Only an install operated by
-  busnes.app LLC shows `strings.operatorLine` ("Krotri is operated by busnes.app LLC. Built on
-  Ky Technologies.") instead, behind one server setting that is off by default. It claims no
-  trade name and carries no ™ or ®; the spec records the follow-up for a Krotri d/b/a.
-- **Never from `KY_APP_NAME`.** In several servers it is the KyRecovery capsule identity, so
-  the display name comes from `brand.json` and the identity stays as it is.
-- **CI.** Each consumer runs `node <ky-ui copy>/check-brand.mjs <dir>...` from its root. It
-  catches any capitalised `Zentri` (`Zentri.me` included) and each product's `legacy` names
-  in tracked HTML, manifests, TypeScript/JavaScript, Go and mail templates. Literal URLs,
-  addresses and identifiers such as `zentri` aren't old suite branding. It skips whole-line and block
-  comments, tests and the ky-ui copy. Exceptions go in `brand-allow.txt` at the root, one
-  `path-regex:line-regex  # reason` per line; a line without a reason fails.
+| Profile | Display strings | Generated inputs | Initial `defaultTheme` |
+|---|---|---|---|
+| Ky | `brand.json` | `brand-build.json` | `system` (Busnes following the OS) |
+| Krotri | `brand-krotri.json` | `brand-build-krotri.json` | `heather-pair` (Heather following the OS) |
+
+Sync copies both pairs and `check-brand.mjs` into every consumer's `VERSION` manifest,
+regardless of the sync environment. Choose one pair at build time; don't publish both as
+web assets or make the selection at runtime.
+
+- **Web:** only the exact build environment value `KY_BRAND=krotri` selects Krotri. Unset,
+  `ky`, or any other value selects Ky. Resolve the choice once for both the application
+  import and the generated HTML, manifest and service worker. The public build workflow
+  leaves `KY_BRAND` unset; our private hosted build sets it explicitly.
+- **Go:** embed both raw profiles and select with the repo's existing private hosted build
+  tag (for example, `kyhosted` in KyPost), with Ky on the complementary build. Public
+  images must not set that tag. Don't read `KY_BRAND` at Go runtime or use a request, org
+  setting or `KY_APP_NAME` to select the profile. Match the embedded web build to the Go tag.
+- **Native:** only the exact Google Play flavour, App Store archive target or Microsoft
+  Store package target selects Krotri. All other targets select Ky, even if signed. Set
+  `KY_BRAND` from the chosen target when generating resources, not from runtime settings.
+- **Outside the sync inventory:** Node 26 runs `node scripts/brand.mjs` to print the chosen
+  generated inputs; prepend `KY_BRAND=krotri` only for an eligible target. Enterprise
+  custom builds can still pass an explicit config path to the generator or pass
+  `--brand-config=/path/to/brand.json` to sync and `--check`. Sync replaces only the default
+  pair, not Krotri. A custom profile does not grant eligibility for Krotri.
+
+Use `products.<id>.name` for the brand row, sign-in, About and update notices, and the generated
+`.title`, `.manifest`, `.native` and `.store` fields for static metadata. `launcherLabel` is
+for the phone icon, not the in-app or store name. Ky has no suite site or named operator;
+its two brand lines both say "Built on Ky Technologies." Only our hosted install should
+show Krotri's `strings.operatorLine`; use `strings.technologyLine` otherwise. The `brand`
+slug (`zentri`), product IDs, bundle IDs, storage keys and API headers never change.
+
+**Appearance:** Use `catalogForBrand(profile)` for the picker (or `pairsForBrand(profile)`
+for pair cards). Pass the build selection `ky` or `krotri`, not the stable `brand` slug.
+When the palette catalog is available, Keystone replaces Ocean and Damson replaces the
+old Ky pair in both profiles. Before that update, keep the existing picker catalog;
+the generator emits `system` for any missing theme, including Heather. Rebuild with the
+new catalog to pick up Heather. Use the [server default theme](#server-default-theme)
+order and never write the initial default into the user's storage key.
+
+**Mail vectors:** Ky writes `[Encrypted] Email Sent by KyPost`; Krotri writes
+`[Encrypted] Email sent by Krotri Mail`. Both readers must handle both exact subjects and
+keep any existing older recognition (including `[Encrypted] Email sent by Zentri.me Mail`
+where already supported). The outer placeholder is display copy, not evidence of encryption;
+keep MIME/protected-header handling unchanged. Test every supported input with both profiles.
+
+**CI:** from the consumer root, run `node <ky-ui copy>/check-brand.mjs <source paths>...`
+for tracked source and `node <ky-ui copy>/check-brand.mjs --built <output paths>...` for
+emitted text, using the expected `KY_BRAND` from the release job in both commands. Pass real
+build output (for example `web/dist`, or decoded native display metadata), not the vendored
+inputs. The checker rejects Krotri in public output, the selected profile's legacy names,
+and old display uses of `Zentri`. The Krotri artifact check also requires a Krotri display
+marker; a URL or comment alone does not count. This text check does not inspect binary
+resources or prove runtime rendering; assert the expected title/label and unchanged IDs
+from both real builds in the consumer. Tracked mode skips tests, build output and the ky-ui
+copy. Exceptions for stable identifiers or historic read-only recognition go in
+`brand-allow.txt`, one `path-regex:line-regex  # reason` per line. Keep those exceptions
+narrow and don't allow wrong-brand display copy.
 
 ## Boundary
 

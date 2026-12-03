@@ -12,7 +12,9 @@ test('sync preflights all worktrees, rejects symlinks and detects drift', async 
   const root = await mkdtemp(join(tmpdir(), 'ky-ui-sync-test-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const consumers = JSON.parse(await readFile(new URL('../consumers.json', import.meta.url)));
-  const run = (...args) => execFileSync(process.execPath, [fileURLToPath(new URL('../scripts/sync-consumers.mjs', import.meta.url)), `--root=${root}`, ...args], { stdio: 'pipe' });
+  const run = (...args) => execFileSync(process.execPath, [fileURLToPath(new URL('../scripts/sync-consumers.mjs', import.meta.url)), `--root=${root}`, ...args], {
+    stdio: 'pipe', env: { ...process.env, KY_BRAND: 'krotri' },
+  });
   const entries = Object.entries(consumers);
   for (const [repo, path] of entries) {
     await mkdir(join(root, repo, path), { recursive: true });
@@ -33,12 +35,26 @@ test('sync preflights all worktrees, rejects symlinks and detects drift', async 
   run();
   run('--check');
   const shipped = JSON.parse(await readFile(join(first, 'VERSION'), 'utf8')).files;
-  for (const file of ['appmarks.js', 'menu.js', 'menu.d.ts', 'update.js', 'update.d.ts', 'brand.json', 'brand-build.json', 'check-brand.mjs']) assert.ok(shipped[file], file);
+  for (const file of ['appmarks.js', 'menu.js', 'menu.d.ts', 'update.js', 'update.d.ts', 'brand.json', 'brand-build.json', 'brand-krotri.json', 'brand-build-krotri.json', 'check-brand.mjs']) assert.ok(shipped[file], file);
   const buildPath = join(first, 'brand-build.json');
   const built = await readFile(buildPath, 'utf8');
-  const generate = (...args) => execFileSync(process.execPath, [fileURLToPath(new URL('../scripts/brand.mjs', import.meta.url)), ...args], { encoding: 'utf8' });
-  assert.equal(generate(), built);
-  const build = JSON.parse(built);
+  const krotriPath = join(first, 'brand-build-krotri.json');
+  const krotri = await readFile(krotriPath, 'utf8');
+  const generate = (profile, ...args) => execFileSync(process.execPath, [fileURLToPath(new URL('../scripts/brand.mjs', import.meta.url)), ...args], {
+    encoding: 'utf8', env: { ...process.env, KY_BRAND: profile },
+  });
+  for (const profile of [undefined, 'ky', 'Krotri', 'krotri ', 'unknown']) assert.equal(generate(profile), built);
+  assert.equal(generate('krotri'), krotri);
+  const ky = JSON.parse(built);
+  assert.equal(ky.suite, 'Ky');
+  assert.equal(ky.strings.encryptedMailSubject, '[Encrypted] Email Sent by KyPost');
+  assert.deepEqual(ky.products.kypost, {
+    title: 'KyPost',
+    manifest: { name: 'KyPost', short_name: 'KyPost' },
+    native: { name: 'KyPost', launcherLabel: 'KyPost' },
+    store: { title: 'KyPost' },
+  });
+  const build = JSON.parse(krotri);
   assert.equal(build.suite, 'Krotri');
   assert.equal(build.strings.operatorLine, 'Krotri is operated by busnes.app LLC. Built on Ky Technologies.');
   assert.equal(build.strings.encryptedMailSubject, '[Encrypted] Email sent by Krotri Mail');
@@ -66,6 +82,11 @@ test('sync preflights all worktrees, rejects symlinks and detects drift', async 
   assert.throws(() => run('--check', '--consumer=unknown'), /Unknown consumer/);
   const checker = join(first, 'check-vendor.mjs');
   execFileSync(process.execPath, [checker]);
+  const firstConsumer = `--consumer=${entries[0][0]}`;
+  await writeFile(krotriPath, built);
+  assert.throws(() => run('--check', firstConsumer), /Stale consumer file: .*brand-build-krotri\.json/);
+  assert.throws(() => execFileSync(process.execPath, [checker], { stdio: 'pipe' }), /brand-build-krotri\.json/);
+  await writeFile(krotriPath, krotri);
   await writeFile(join(first, 'tokens.css'), 'stale');
   // An explicitly scoped check never needs access to the other repositories.
   run('--check', `--consumer=${entries[1][0]}`);
@@ -93,7 +114,8 @@ test('sync preflights all worktrees, rejects symlinks and detects drift', async 
   execFileSync(process.execPath, [checker]);
   assert.deepEqual(JSON.parse(await readFile(join(first, 'brand.json'), 'utf8')), brand);
   const enterprise = await readFile(buildPath, 'utf8');
-  assert.equal(generate(config), enterprise);
+  assert.equal(generate(undefined, config), enterprise);
+  assert.equal(await readFile(krotriPath, 'utf8'), krotri, 'the override never replaces the hosted profile');
   const name = `${brand.suite} Mail`;
   assert.deepEqual(JSON.parse(enterprise).products.kypost, {
     title: name, manifest: { name, short_name: 'Inbox' },

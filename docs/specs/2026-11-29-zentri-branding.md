@@ -1,10 +1,35 @@
 # Zentri branding: one brand config for every user-facing app
 
-Status: approved by the owner, 29 Nov 2026. The 1 Dec 2026 decision superseded the
-visible names and phone labels below, and the 2 Dec 2026 decision (next section) renames the
-suite again, to **Krotri**: see the current [brand contract](../../README.md#brand) for names
-and build inputs. The inventory and stable-ID constraints still apply. "Zentri" and
-"Zentri.me" below are history; read them as Krotri.
+Status: approved by the owner, 29 Nov 2026. The build profiles below are the current
+policy and supersede every earlier statement of where the renamed brand ships (including
+Q2, the distribution matrix and the mail examples). The remaining sections record the
+previous decisions and the product inventory. The stable-ID constraints still apply.
+
+## Build profiles (owner decision, 3 Dec 2026)
+
+- **Platform:** only our hosted multi-tenant builds show Krotri. Public, self-hosted and
+  other builds show Ky: KyPost, KyDrive, KyCalendar, KyNotes, KyMessages, KyVault,
+  KyIdentity, KyVerify and KyAuth. Ky's operator and technology lines only name Ky Technologies.
+- **Native:** Google Play, App Store and Microsoft Store targets show Krotri. F-Droid,
+  GitHub releases, Flatpak, sideloads and other targets show Ky, regardless of signing.
+- **Selection:** the [brand contract](../../README.md#brand) defines the same-schema
+  profiles and generated files. The web build reads `KY_BRAND`; only the exact `krotri`
+  value opts in. Go embeds both and selects via the repo's existing private hosted build
+  tag, never runtime config. A native build maps its exact store target to the Krotri
+  profile and leaves other targets on Ky. Sync and its hash manifest always carry both.
+- **Appearance:** Ky starts with Busnes following the OS (`system`); Krotri starts with
+  `heather-pair`, falling back to Busnes if the catalog lacks Heather. A saved user choice
+  wins, then a configured KyIdentity suite default, then the build profile. The picker
+  uses `catalogForBrand(profile)`; Keystone replaces Ocean and Damson replaces the old Ky
+  pair for both profiles when the palette catalog lands.
+- **Boundaries:** the profile only supplies display and appearance defaults. No changes to bundle IDs,
+  storage keys, headers, protocol identifiers, tenant admission or the `zentri` slug.
+  Send each profile's own encrypted outer subject, but recognize both KyPost and Krotri
+  Mail placeholders in each reader. The README gives the exact vectors.
+- **Verification:** verify both target builds' actual HTML, manifest, server-rendered
+  strings and native metadata as applicable. Run `check-brand.mjs --built` on the output
+  text with the expected profile; wrong or mixed text and missing Krotri branding fail.
+  Keep legacy recognition and identifier assertions separate from the display check.
 
 ## Krotri (owner decision, 2 Dec 2026)
 
