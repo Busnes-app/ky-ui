@@ -17,7 +17,12 @@ previous decisions and the product inventory. The stable-ID constraints still ap
   value opts in. Go embeds both and selects via the repo's existing private hosted build
   tag, never runtime config. A native build maps its exact store target to the Krotri
   profile and leaves other targets on Ky. Sync and its hash manifest always carry both.
-- **Boundaries:** the profile only supplies display copy. No changes to bundle IDs,
+- **Appearance:** Ky starts with Busnes following the OS (`system`); Krotri starts with
+  `heather-pair`, falling back to Busnes if the catalog lacks Heather. A saved user choice
+  wins, then a configured KyIdentity suite default, then the build profile. The picker
+  uses `catalogForBrand(profile)`; Keystone replaces Ocean and Damson replaces the old Ky
+  pair for both profiles when the palette catalog lands.
+- **Boundaries:** the profile only supplies display and appearance defaults. No changes to bundle IDs,
   storage keys, headers, protocol identifiers, tenant admission or the `zentri` slug.
   Send each profile's own encrypted outer subject, but recognize both KyPost and Krotri
   Mail placeholders in each reader. The README gives the exact vectors.

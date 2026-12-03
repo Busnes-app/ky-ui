@@ -5,11 +5,35 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
+import { buildBrand } from '../scripts/brand.mjs';
+import { chooseTheme, findPair, setServerDefaultTheme } from '../src/themes.js';
 
 const ky = JSON.parse(await readFile(new URL('../src/brand.json', import.meta.url), 'utf8'));
 const brand = JSON.parse(await readFile(new URL('../src/brand-krotri.json', import.meta.url), 'utf8'));
 
 const envFor = profile => ({ ...process.env, KY_BRAND: profile });
+
+test('brand builds resolve the initial theme against the shipped catalog', () => {
+  assert.equal(ky.defaultTheme, 'system');
+  assert.equal(brand.defaultTheme, 'heather-pair');
+  const generator = fileURLToPath(new URL('../scripts/brand.mjs', import.meta.url));
+  const generate = profile => JSON.parse(execFileSync(process.execPath, [generator], { env: envFor(profile) }));
+  assert.equal(generate().defaultTheme, 'system');
+  assert.equal(generate('krotri').defaultTheme, findPair('heather-pair') ? 'heather-pair' : 'system');
+  assert.equal(JSON.parse(buildBrand({ ...ky, defaultTheme: 'not-in-the-catalog' })).defaultTheme, 'system');
+});
+
+test('the brand default applies only until a suite default or user choice wins', t => {
+  t.after(() => setServerDefaultTheme(null));
+  const { defaultTheme } = JSON.parse(buildBrand(brand));
+  setServerDefaultTheme(defaultTheme);
+  assert.equal(chooseTheme(null), defaultTheme);
+  assert.equal(chooseTheme('busnes-dark'), 'busnes-dark');
+  assert.equal(chooseTheme('system'), 'system');
+  setServerDefaultTheme('nord-pair');
+  assert.equal(chooseTheme(null), 'nord-pair');
+  assert.equal(chooseTheme('system'), 'system');
+});
 
 test('Ky restores the historical display names and mail subject without changing the schema or IDs', () => {
   assert.deepEqual(Object.keys(ky), Object.keys(brand));

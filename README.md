@@ -134,21 +134,23 @@ names and mode labels wrap normally, without product-specific nowrap or clipping
 
 KyIdentity's administrator picks one suite-wide default theme. It applies to every user who
 has not saved a choice; a saved choice, Match system included, always wins. There is no lock.
-The order is: the saved choice (when the catalog knows it), then the server default, then
-Match system (Busnes following the OS).
+The order is: the saved choice (when the catalog knows it), then the configured suite
+default, then the build profile's `defaultTheme`, then Match system (Busnes following the OS).
 
 ```js
-import { chooseTheme, setServerDefaultTheme } from './ky-ui/themes.js';
+import { canonicalChoice, chooseTheme, setServerDefaultTheme } from './ky-ui/themes.js';
 
-setServerDefaultTheme(defaultTheme); // a catalog ID, or null; unknown values clear it
+const suiteChoice = suiteDefaultTheme === 'system' ? undefined : canonicalChoice(suiteDefaultTheme);
+setServerDefaultTheme(suiteChoice ?? brand.defaultTheme);
 applyProductTheme(chooseTheme(readChoice(PRODUCT_THEME_KEY)));
 ```
 
-`defaultTheme` is the value of KyIdentity's public `GET /api/appearance`
-(`{"defaultTheme":"ocean-pair"}`; `system` when unset). The app's own backend fetches it
-(it already calls KyIdentity) and hands it to the page: server-render it into an
-attribute such as `<html data-ky-default-theme="ocean-pair">` for first paint, or serve
-it from a same-origin route. ky-ui never fetches, so no product needs a cross-origin
+`suiteDefaultTheme` comes from KyIdentity's public `GET /api/appearance`
+(`{"defaultTheme":"nord-pair"}`). Identity returns `system` when the admin clears the
+suite setting; that means use the profile default, not that the user saved Match system.
+`brand` is the selected profile or its generated inputs. The app's own backend fetches
+Identity's setting and hands it to the page: server-render it into an attribute such as
+`<html data-ky-default-theme="nord-pair">` for first paint, or serve it from a same-origin route. ky-ui never fetches, so no product needs a cross-origin
 `connect-src`, and the value only ever selects a catalog entry. `setServerDefaultTheme`
 canonicalises names and aliases, returns the ID it kept or null, and is kept for the page
 only. Saving a choice keeps using the product's own key. `chooseTheme` with no server
@@ -563,10 +565,10 @@ native builds for Google Play, the App Store and the Microsoft Store. Public and
 servers, F-Droid, GitHub releases, Flatpak and sideloads use Ky. See the
 [owner decision](docs/specs/2026-11-29-zentri-branding.md#build-profiles-owner-decision-3-dec-2026).
 
-| Profile | Display strings | Generated inputs |
-|---|---|---|
-| Ky | `brand.json` | `brand-build.json` |
-| Krotri | `brand-krotri.json` | `brand-build-krotri.json` |
+| Profile | Display strings | Generated inputs | Initial `defaultTheme` |
+|---|---|---|---|
+| Ky | `brand.json` | `brand-build.json` | `system` (Busnes following the OS) |
+| Krotri | `brand-krotri.json` | `brand-build-krotri.json` | `heather-pair` (Heather following the OS) |
 
 Sync copies both pairs and `check-brand.mjs` into every consumer's `VERSION` manifest,
 regardless of the sync environment. Choose one pair at build time; don't publish both as
@@ -595,6 +597,14 @@ for the phone icon, not the in-app or store name. Ky has no suite site or named 
 its two brand lines both say "Built on Ky Technologies." Only our hosted install should
 show Krotri's `strings.operatorLine`; use `strings.technologyLine` otherwise. The `brand`
 slug (`zentri`), product IDs, bundle IDs, storage keys and API headers never change.
+
+**Appearance:** Use `catalogForBrand(profile)` for the picker (or `pairsForBrand(profile)`
+for pair cards). Pass the build selection `ky` or `krotri`, not the stable `brand` slug.
+When the palette catalog is available, Keystone replaces Ocean and Damson replaces the
+old Ky pair in both profiles. Before that update, keep the existing picker catalog;
+the generator emits `system` for any missing theme, including Heather. Rebuild with the
+new catalog to pick up Heather. Use the [server default theme](#server-default-theme)
+order and never write the initial default into the user's storage key.
 
 **Mail vectors:** Ky writes `[Encrypted] Email Sent by KyPost`; Krotri writes
 `[Encrypted] Email sent by Krotri Mail`. Both readers must handle both exact subjects and
