@@ -2,6 +2,7 @@
   "schema": 1,
   "brand": "zentri",
   "suite": "Krotri",
+  "defaultTheme": "heather-pair",
   "operator": "busnes.app LLC",
   "technology": "Ky Technologies",
   "site": "https://krotri.com",

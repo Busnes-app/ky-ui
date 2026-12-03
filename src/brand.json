@@ -2,6 +2,7 @@
   "schema": 1,
   "brand": "zentri",
   "suite": "Ky",
+  "defaultTheme": "system",
   "operator": "",
   "technology": "Ky Technologies",
   "site": "",

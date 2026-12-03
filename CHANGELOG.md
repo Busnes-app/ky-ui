@@ -13,6 +13,17 @@ identifiers when applicable. Pending PRs are not described as released fixes.
 
 ## Unreleased
 
+### 0.17.0 — profile theme defaults (pending)
+
+Based on 0.16.0 (`0d721d7`). Both brand configs and their generated inputs now carry
+`defaultTheme`. Ky stays on Busnes following the OS. Krotri starts on Heather when
+available and on Busnes otherwise. A user's saved choice and an Identity suite-wide
+override still take precedence.
+
+Upgrade impact: resync the source copy, build both profiles with the same theme catalog,
+and use the selected default only when the user and Identity have no choice. Use the
+profile-filtered picker once the palette catalog lands. No dependency changes.
+
 ### 0.16.0 — Ky and Krotri build profiles (pending)
 
 Based on 0.15.0 (`86e6249`). Ky is again the default for public and self-hosted builds.

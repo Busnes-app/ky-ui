@@ -1,8 +1,10 @@
 import { readFile } from 'node:fs/promises';
+import { canonicalChoice, SYSTEM_THEME } from '../src/themes.js';
 
-export function buildBrand({ suite, strings, products }) {
+export function buildBrand({ suite, defaultTheme, strings, products }) {
   return Buffer.from(JSON.stringify({
     suite,
+    defaultTheme: canonicalChoice(defaultTheme) ?? SYSTEM_THEME.id,
     strings,
     products: Object.fromEntries(Object.entries(products).map(([id, { name, short, launcherLabel }]) => {
       if ([name, short, launcherLabel].some(value => typeof value !== 'string' || !value.trim())) {
