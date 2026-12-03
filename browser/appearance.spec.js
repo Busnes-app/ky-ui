@@ -51,24 +51,33 @@ test('full catalog starts in system mode and all previews fit the viewport', asy
 test('a saved pair follows the OS scheme, re-resolves on a media change and previews both halves', async ({ page }) => {
   await page.goto('/');
   await page.emulateMedia({ colorScheme: 'light' });
-  const ocean = page.locator('.ky-appearance-radio[value="ocean-pair"]');
-  await ocean.check();
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(247, 249, 251)');
+  const keystone = page.locator('.ky-appearance-radio[value="keystone-pair"]');
+  await keystone.check();
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(244, 244, 249)');
   await page.emulateMedia({ colorScheme: 'dark' });
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(15, 27, 36)');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(19, 20, 31)');
   await page.reload();
-  await expect(ocean).toBeChecked();
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(15, 27, 36)');
+  await expect(keystone).toBeChecked();
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(19, 20, 31)');
   await page.emulateMedia({ colorScheme: 'light' });
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(247, 249, 251)');
-  const preview = page.locator('[data-ky-preview="ocean-pair"]');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(244, 244, 249)');
+  const preview = page.locator('[data-ky-preview="keystone-pair"]');
   const image = await preview.evaluate(el => getComputedStyle(el).backgroundImage);
-  for (const color of ['rgb(247, 249, 251)', 'rgb(15, 27, 36)']) expect(image).toContain(color);
+  for (const color of ['rgb(244, 244, 249)', 'rgb(19, 20, 31)']) expect(image).toContain(color);
+});
+
+test('a Krotri brand root resolves Heather tokens by OS scheme without JS overrides', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => { document.documentElement.dataset.kyBrand = 'krotri'; });
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(243, 244, 247)');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(30, 33, 43)');
 });
 
 test('a removed saved ID falls back to Busnes following the OS', async ({ page }) => {
   await page.goto('/');
-  await page.evaluate(() => localStorage.setItem('fixture-theme', 'sky'));
+  await page.evaluate(() => localStorage.setItem('fixture-theme', 'ocean'));
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.reload();
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(24, 35, 38)');

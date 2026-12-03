@@ -19,8 +19,8 @@ test('contrast and color-mix follow WCAG and CSS', () => {
   assert.equal(mix('#ff0000', 12, '#ffffff'), '#ffe0e0');
 });
 
-test('all twelve halves pass, and the old rust-like danger fails', () => {
-  assert.equal(readHalves().length, 12);
+test('all fourteen halves pass, and the old rust-like danger fails', () => {
+  assert.equal(readHalves().length, 14);
   assert.deepEqual(evaluate(readHalves()).failures, []);
   const css = readFileSync(new URL('../src/tokens.css', import.meta.url), 'utf8');
   const { failures } = evaluate(readHalves(css.replace(/--ky-danger-light: #[0-9a-f]{6}/, '--ky-danger-light: #b42318')));

@@ -7,7 +7,7 @@ test('status pills stay readable, marked and distinct from the accent in every h
   await page.goto('/');
   const row = page.getByRole('region', { name: 'Status and actions' });
   const ids = await page.locator('.ky-appearance-radio').evaluateAll(els => els.map(el => el.value).filter(id => id !== 'system' && !id.endsWith('-pair')));
-  expect(ids).toHaveLength(12);
+  expect(ids).toHaveLength(14);
   for (const id of ids) {
     await page.locator('#theme').selectOption(id);
     const pills = await row.locator('.ky-status').evaluateAll(els => {

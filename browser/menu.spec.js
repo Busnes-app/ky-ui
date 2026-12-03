@@ -154,7 +154,7 @@ test('the menu reads and fits in every palette half', async ({ page }, testInfo)
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const { gear, menu } = await load(page, testInfo);
   const ids = await page.locator('.ky-appearance-radio').evaluateAll(els => els.map(el => el.value).filter(id => id !== 'system' && !id.endsWith('-pair')));
-  expect(ids).toHaveLength(12);
+  expect(ids).toHaveLength(14);
   for (const id of ids) {
     await page.locator('#theme').selectOption(id);
     await page.locator('.ky-app').evaluate(el => el.scrollIntoView({ block: 'start' }));
