@@ -73,6 +73,19 @@ test('a Krotri brand root resolves Heather tokens by OS scheme without JS overri
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(243, 244, 247)');
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(30, 33, 43)');
+  const systemPreview = page.locator('[data-ky-preview="system"]');
+  const preview = await systemPreview.evaluate(el => {
+    const s = getComputedStyle(el);
+    return {
+      bg: s.getPropertyValue('--ky-preview-bg').trim(),
+      sidebar: s.getPropertyValue('--ky-preview-sidebar').trim(),
+      ink: s.getPropertyValue('--ky-preview-ink').trim(),
+      accent: s.getPropertyValue('--ky-preview-accent').trim(),
+      image: s.backgroundImage,
+    };
+  });
+  expect(preview).toMatchObject({ bg: '#f3f4f7', sidebar: '#232632', ink: '#1b1e2b', accent: '#5b4482' });
+  for (const color of ['rgb(35, 38, 50)', 'rgb(243, 244, 247)']) expect(preview.image).toContain(color);
 });
 
 test('a removed saved ID falls back to Busnes following the OS', async ({ page }) => {

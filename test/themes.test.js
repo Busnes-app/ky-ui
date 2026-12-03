@@ -180,10 +180,11 @@ test('generated preview CSS is current and Busnes previews come from tokens.css'
   assert.equal(await readFile(new URL('../src/appearance-themes.css', import.meta.url), 'utf8'), css);
   assert.match(css, /\[data-ky-preview="busnes-light"\] \{ --ky-preview-bg: #f8f6f0;.*--ky-preview-accent: #bf3f18; \}/);
   assert.match(css, /\[data-ky-preview="busnes-dark"\] \{ --ky-preview-bg: #182326;/);
+  assert.match(css, /:root\[data-ky-brand="krotri"\] \[data-ky-preview="system"\] \{ --ky-preview-bg: #f3f4f7; --ky-preview-sidebar: #232632; --ky-preview-ink: #1b1e2b; --ky-preview-accent: #5b4482; \}/);
   assert.match(css, /\[data-ky-preview="heather-pair"\] \{ --ky-preview-bg: #f3f4f7;.* --ky-preview-dark-bg: #1e212b;/);
   assert.match(css, /\[data-ky-preview="keystone-pair"\] \{ --ky-preview-bg: #f4f4f9;.* --ky-preview-dark-bg: #13141f;/);
   assert.match(css, /\[data-ky-preview="damson-pair"\] \{ --ky-preview-bg: #f5f4f6;.* --ky-preview-dark-bg: #1d1d26;/);
-  assert.equal(css.match(/data-ky-preview=/g).length, 22);
+  assert.equal(css.match(/data-ky-preview=/g).length, 23);
   assert.match(css, /\[data-ky-preview="busnes-pair"\] \{ --ky-preview-bg: #f8f6f0;.* --ky-preview-dark-bg: #182326;/);
   assert.doesNotMatch(css, /undefined/);
   assert.match(tokens, /:root\[data-ky-brand="krotri"\]:not\(\[data-theme\]\):not\(\[data-ky-theme\]\)/);
