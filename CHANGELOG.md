@@ -13,6 +13,16 @@ identifiers when applicable. Pending PRs are not described as released fixes.
 
 ## Unreleased
 
+### 0.16.0 — Ky and Krotri build profiles (pending)
+
+Based on 0.15.0 (`86e6249`). Ky is again the default for public and self-hosted builds.
+Krotri is unchanged and selected only for our hosted multi-tenant builds and the specified
+native store targets. Both profiles share the existing schema and stable IDs.
+
+Upgrade impact: sync both profile pairs, select one at build time, and check the real build
+output with `check-brand.mjs --built`. Hosted and store jobs must now opt in. Mail consumers
+must keep reading both encrypted outer subjects. No dependency changes.
+
 ### 0.15.0 — Krotri (pending)
 
 Based on 0.14.0. Owner decision of 2 Dec 2026: the suite is renamed **Krotri**. `brand.json`

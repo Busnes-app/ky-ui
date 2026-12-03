@@ -3,9 +3,39 @@ import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, readFile, rm, cp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
 
-const brand = JSON.parse(await readFile(new URL('../src/brand.json', import.meta.url), 'utf8'));
+const ky = JSON.parse(await readFile(new URL('../src/brand.json', import.meta.url), 'utf8'));
+const brand = JSON.parse(await readFile(new URL('../src/brand-krotri.json', import.meta.url), 'utf8'));
+
+const envFor = profile => ({ ...process.env, KY_BRAND: profile });
+
+test('Ky restores the historical display names and mail subject without changing the schema or IDs', () => {
+  assert.deepEqual(Object.keys(ky), Object.keys(brand));
+  assert.deepEqual(Object.keys(ky.strings), Object.keys(brand.strings));
+  assert.equal(ky.schema, brand.schema);
+  assert.equal(ky.brand, brand.brand);
+  assert.equal(ky.suite, 'Ky');
+  assert.deepEqual(ky.strings, {
+    operatorLine: 'Built on Ky Technologies.',
+    technologyLine: 'Built on Ky Technologies.',
+    encryptedMailSubject: '[Encrypted] Email Sent by KyPost',
+  });
+  const names = {
+    kypost: 'KyPost', kydrive: 'KyDrive', kycalendar: 'KyCalendar', kynotes: 'KyNotes', kymessage: 'KyMessages',
+    kyvault: 'KyVault', kyidentity: 'KyIdentity', kyverify: 'KyVerify', kyauth: 'KyAuth', 'kyvault-extension': 'KyVault',
+  };
+  assert.deepEqual(Object.keys(ky.products), Object.keys(brand.products));
+  for (const [id, product] of Object.entries(ky.products)) {
+    assert.deepEqual(Object.keys(product), Object.keys(brand.products[id]));
+    assert.equal(product.name, names[id]);
+    assert.equal(product.short, names[id]);
+    assert.equal(product.launcherLabel, names[id]);
+    assert.ok(!product.legacy.includes(product.name));
+  }
+  assert.doesNotMatch(JSON.stringify(ky), /krotri|busnes\.app/i);
+});
 
 test('the brand line is the krotri.com footer sentence', () => {
   // Owner, 2 Dec 2026: no trade-name claim until a Krotri d/b/a exists, and no ™ or ®.
@@ -41,7 +71,9 @@ test('check-brand flags old names in user-facing files and honours reasoned exce
   await mkdir(join(repo, 'web/src/ky-ui'), { recursive: true });
   await mkdir(join(repo, 'internal'));
   await cp(new URL('../src/check-brand.mjs', import.meta.url), join(repo, 'web/src/ky-ui/check-brand.mjs'));
-  await cp(new URL('../src/brand.json', import.meta.url), join(repo, 'web/src/ky-ui/brand.json'));
+  for (const file of ['brand.json', 'brand-krotri.json']) {
+    await cp(new URL(`../src/${file}`, import.meta.url), join(repo, 'web/src/ky-ui', file));
+  }
   const files = {
     'web/index.html': '<title>KyDrive</title>\n',
     'web/src/App.tsx': "// KyDrive comment\nconst a = KyDriveApp;\nconst b = 'kydrive-key';\n/* KyDrive\n   block without stars */\n{/* KyDrive */}\n<!-- KyDrive -->\n/* KyDrive */\nconst c = 'https://kyidentity.example';\n<h1>Krotri Drive</h1>\n",
@@ -54,7 +86,14 @@ test('check-brand flags old names in user-facing files and honours reasoned exce
   for (const [file, body] of Object.entries(files)) await writeFile(join(repo, file), body);
   execFileSync('git', ['init', '-q'], { cwd: repo });
   execFileSync('git', ['add', '.'], { cwd: repo });
-  const run = (...dirs) => spawnSync(process.execPath, ['web/src/ky-ui/check-brand.mjs', ...dirs], { cwd: repo, encoding: 'utf8' });
+  const runAs = (profile, ...dirs) => spawnSync(process.execPath, ['web/src/ky-ui/check-brand.mjs', ...dirs], {
+    cwd: repo, encoding: 'utf8', env: envFor(profile),
+  });
+  const run = (...dirs) => runAs('krotri', ...dirs);
+  const publicCheck = runAs(undefined, 'web');
+  assert.equal(publicCheck.status, 1);
+  assert.match(publicCheck.stderr, /App\.tsx:.*Krotri Drive/);
+  assert.doesNotMatch(publicCheck.stderr, /index\.html|Login\.tsx/);
 
   let result = run('web');
   assert.equal(result.status, 1);
@@ -139,13 +178,62 @@ test('check-brand flags old names in user-facing files and honours reasoned exce
   assert.throws(() => execFileSync(process.execPath, ['web/src/ky-ui/check-brand.mjs'], { cwd: repo, stdio: 'pipe' }), /Usage/);
 
   const enterprise = {
-    ...brand, brand: 'northstar', suite: 'Northstar',
+    ...ky, brand: 'northstar', suite: 'Northstar',
     products: { kydrive: { name: 'Northstar Drive', short: 'Drive', launcherLabel: 'Files', legacy: [] } },
   };
   await writeFile(join(repo, 'web/src/ky-ui/brand.json'), JSON.stringify(enterprise));
+  await writeFile(join(repo, 'web/src/App.tsx'), '<h1>Northstar Drive</h1>\n');
   await writeFile(join(repo, 'web/index.html'), `<title>Northstar Drive</title><footer>${enterprise.strings.operatorLine}</footer>\n`);
-  result = run('web');
+  result = runAs(undefined, 'web');
   assert.equal(result.status, 0, result.stderr);
   await writeFile(join(repo, 'web/index.html'), '<title>Zentri Drive</title>\n');
-  assert.match(run('web').stderr, /index\.html:1: <title>Zentri Drive/);
+  assert.match(runAs(undefined, 'web').stderr, /index\.html:1: <title>Zentri Drive/);
+});
+
+test('check-brand gates untracked build output, not just input sources', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'ky-ui-brand-build-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(join(root, 'dist/assets'), { recursive: true });
+  const checker = new URL('../src/check-brand.mjs', import.meta.url);
+  const generator = new URL('../scripts/brand.mjs', import.meta.url);
+  const build = async profile => {
+    const { products, strings } = JSON.parse(execFileSync(process.execPath, [fileURLToPath(generator)], { env: envFor(profile) }));
+    const mail = products.kypost;
+    await writeFile(join(root, 'dist/index.html'), `<title>${mail.title}</title><footer>${strings.technologyLine}</footer>`);
+    await writeFile(join(root, 'dist/manifest.webmanifest'), JSON.stringify({ id: 'kypost', ...mail.manifest }));
+    await writeFile(join(root, 'dist/assets/brand.js'), `const subject = ${JSON.stringify(strings.encryptedMailSubject)};`);
+  };
+  const check = profile => spawnSync(process.execPath, [checker.pathname, '--built', 'dist'], {
+    cwd: root, encoding: 'utf8', env: envFor(profile),
+  });
+  await build(undefined);
+  assert.equal(check(undefined).status, 0);
+  const kyAsHosted = check('krotri');
+  assert.equal(kyAsHosted.status, 1);
+  assert.match(kyAsHosted.stderr, /dist\/index\.html:1: <title>KyPost/);
+  assert.match(kyAsHosted.stderr, /missing Krotri display branding/);
+
+  await build('krotri');
+  assert.equal(check('krotri').status, 0);
+  for (const profile of [undefined, 'ky', 'Krotri', 'krotri ', 'unknown']) {
+    const hostedAsKy = check(profile);
+    assert.equal(hostedAsKy.status, 1, `KY_BRAND=${JSON.stringify(profile)}`);
+    assert.match(hostedAsKy.stderr, /dist\/index\.html:1: <title>Krotri Mail/);
+    assert.match(hostedAsKy.stderr, /dist\/manifest\.webmanifest:1:/);
+  }
+
+  await writeFile(join(root, 'dist/index.html'), '<title>KyPost</title>');
+  const mixed = check('krotri');
+  assert.equal(mixed.status, 1);
+  assert.match(mixed.stderr, /dist\/index\.html:1: <title>KyPost/);
+  assert.doesNotMatch(mixed.stderr, /missing Krotri/);
+  assert.equal(check().status, 1, 'a public build also rejects mixed output');
+
+  await rm(join(root, 'dist/manifest.webmanifest'));
+  await rm(join(root, 'dist/assets/brand.js'));
+  await writeFile(join(root, 'dist/index.html'), '<!-- Krotri --><a href="https://Krotri.com">Help</a>');
+  const missing = check('krotri');
+  assert.equal(missing.status, 1);
+  assert.match(missing.stderr, /missing Krotri display branding/);
+  assert.equal(check().status, 1, 'a hosted URL still ships in public output');
 });

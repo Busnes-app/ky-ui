@@ -19,6 +19,7 @@ export function buildBrand({ suite, strings, products }) {
 }
 
 if (import.meta.main) {
-  const [config = new URL('../src/brand.json', import.meta.url)] = process.argv.slice(2);
+  const profile = process.env.KY_BRAND === 'krotri' ? 'brand-krotri.json' : 'brand.json';
+  const [config = new URL(`../src/${profile}`, import.meta.url)] = process.argv.slice(2);
   process.stdout.write(buildBrand(JSON.parse(await readFile(config, 'utf8'))));
 }
