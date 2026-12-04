@@ -1,10 +1,12 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { buildBrand } from '../scripts/brand.mjs';
 
 const files = {
   '/': ['fixture.html', 'text/html'],
   '/fixture.js': ['fixture.js', 'text/javascript'],
   '/fixture.css': ['fixture.css', 'text/css'],
+  '/legal-fixture.js': ['legal-fixture.js', 'text/javascript'],
   '/tokens.css': ['../src/tokens.css', 'text/css'],
   '/navigation.css': ['../src/navigation.css', 'text/css'],
   '/appearance.css': ['../src/appearance.css', 'text/css'],
@@ -29,6 +31,15 @@ createServer(async (req, res) => {
   const { pathname, searchParams } = new URL(req.url, 'http://127.0.0.1');
   const id = searchParams.get('id') ?? '';
   const strict = { 'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'", 'Cache-Control': 'no-store' };
+  if (pathname === '/legal/') {
+    res.writeHead(200, { 'Content-Type': 'text/html', ...strict }).end(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Legal footer contract fixture</title><link rel="stylesheet" href="/tokens.css"><link rel="stylesheet" href="/navigation.css"><link rel="stylesheet" href="/shell.css"><link rel="stylesheet" href="/fixture.css"><script type="module" src="/legal-fixture.js"></script></head><body class="fixture-legal"></body></html>`);
+    return;
+  }
+  if (pathname === '/brand-build.json') {
+    const profile = searchParams.get('brand') === 'krotri' ? 'brand-krotri.json' : 'brand.json';
+    res.writeHead(200, { 'Content-Type': 'application/json', ...strict }).end(buildBrand(JSON.parse(await readFile(new URL(`../src/${profile}`, import.meta.url), 'utf8'))));
+    return;
+  }
   if (pathname === '/update/release' && req.method === 'POST') { builds.set(id, (builds.get(id) ?? 1) + 1); res.writeHead(204).end(); return; }
   if (pathname === '/update/') { res.writeHead(200, { 'Content-Type': 'text/html', ...strict }).end(updatePage(id, builds.get(id) ?? 1)); return; }
   if (pathname === '/update-fixture.js') { res.writeHead(200, { 'Content-Type': 'text/javascript', ...strict }).end(await readFile(new URL('update-fixture.js', import.meta.url))); return; }
