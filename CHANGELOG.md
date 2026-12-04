@@ -13,6 +13,19 @@ identifiers when applicable. Pending PRs are not described as released fixes.
 
 ## Unreleased
 
+### 0.18.0 — shared legal footer (pending)
+
+Based on 0.17.0, source revision `7a0aea2`. Krotri's profile and generated inputs
+carry the EULA and Privacy Policy URLs. Its operator line uses non-breaking spaces
+inside the legal entity and technology names. Ky keeps its existing strings and
+has no Krotri legal links. `shell.css` supplies a bottom-of-page legal footer with
+responsive text that wraps, without clipping, only below its 10px-equivalent floor.
+
+Upgrade impact: resync both profiles, rebuild generated brand resources, and replace
+in-card legal lines with `.ky-legal-footer` after sign-in/first-run content and at
+the end of the app shell. Links come from the selected build, not runtime tenant
+settings. No dependencies or stable identifiers change; no known vulnerability IDs.
+
 ### 0.17.0 — profile theme defaults (pending)
 
 Based on 0.16.0 (`0d721d7`). Both brand configs and their generated inputs now carry

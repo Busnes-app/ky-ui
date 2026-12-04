@@ -254,8 +254,8 @@ decorative and `aria-hidden="true"`; navigation icons are 16px.
       <a class="ky-auth-sso" href="/sso/login">Continue with KyIdentity</a>
     </form>
     <p class="ky-auth-help">Notes are encrypted in this browser before they reach the server.</p>
-    <p class="ky-auth-legal">Built on Ky Technologies.</p>
   </div>
+  <!-- Render the legal footer here from the selected brand build, as below. -->
 </main>
 ```
 
@@ -274,8 +274,38 @@ decorative and `aria-hidden="true"`; navigation icons are 16px.
 - The button says "Sign in", and the account footer's icon button is named "Sign out".
 - Leave out the divider and SSO button when no provider is configured, and `.ky-auth-help` when there is no note.
 - `.ky-auth-help` is one short muted sentence under the card. The sign-in screen
-  has no footer and no licence line.
-- `.ky-auth-legal` is always the last line: the brand line from `brand.json` (see Brand).
+  has no licence line; its legal footer follows the body, outside the card.
+- `.ky-auth-legal` remains a compatibility style; replace it with the legal footer below.
+
+### Legal footer
+
+Render this from the selected **generated** brand build on sign-in and first-run pages
+and at the end of the app shell. Text and URLs must not be retyped in the product.
+The following JSX assumes `brand` is that build:
+
+```jsx
+<footer className="ky-legal-footer">
+  {brand.legal && <div className="ky-legal-links">
+    <a href={brand.legal.eula} target="_blank" rel="noopener noreferrer">EULA</a>
+    <span aria-hidden="true">·</span>
+    <a href={brand.legal.privacy} target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+  </div>}
+  <p className="ky-legal-line">{brand.strings.operatorLine}</p>
+</footer>
+```
+
+For `.ky-auth`, put it directly after `.ky-auth-body`. For a first-run or other
+non-auth page, `.ky-legal-page` is a viewport-height flex column: put the content
+first and this footer last. For an app shell, put it at the end of that shell's
+normal document flow, not inside the narrow sidebar. It stays below long content
+and does not overlay it when text is enlarged. Do not use fixed positioning.
+
+The links sit directly above the operator line. Krotri supplies `legal`; Ky does
+not, so self-hosted Ky gets only its operator line and no Krotri EULA. The operator
+line shrinks with its container to a `0.625rem` floor (10px at the default root size)
+and then wraps between words rather than clipping or ellipsizing. Krotri's profile
+uses U+00A0 inside `busnes.app LLC` and `Ky Technologies`; preserve those characters
+when generating native resources. Do not add `nowrap`, clipping or line clamps.
 
 ### Account footer and licence line
 

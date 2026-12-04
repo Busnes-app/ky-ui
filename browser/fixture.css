@@ -1,5 +1,6 @@
 /* Fixture geometry is deliberately local, never part of the shipped primitives. */
 body { margin: 16px; background: var(--bg); color: var(--ink-strong); font: 16px system-ui; }
+body.fixture-legal { margin: 0; }
 body > nav { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 16px; }
 button, select, input { font: inherit; padding: 10px; }
 button, select, input, dialog { color: var(--ink-strong); background: var(--panel); border: 1px solid var(--line); }

@@ -36,7 +36,7 @@ test('the brand default applies only until a suite default or user choice wins',
 });
 
 test('Ky restores the historical display names and mail subject without changing the schema or IDs', () => {
-  assert.deepEqual(Object.keys(ky), Object.keys(brand));
+  assert.deepEqual(Object.keys(ky), Object.keys(brand).filter(key => key !== 'legal'));
   assert.deepEqual(Object.keys(ky.strings), Object.keys(brand.strings));
   assert.equal(ky.schema, brand.schema);
   assert.equal(ky.brand, brand.brand);
@@ -63,11 +63,26 @@ test('Ky restores the historical display names and mail subject without changing
 
 test('the brand line is the krotri.com footer sentence', () => {
   // Owner, 2 Dec 2026: no trade-name claim until a Krotri d/b/a exists, and no ™ or ®.
-  assert.equal(brand.strings.operatorLine, 'Krotri is operated by busnes.app LLC. Built on Ky Technologies.');
+  assert.equal(brand.strings.operatorLine, 'Krotri is operated by busnes.app LLC. Built on Ky Technologies.');
+  assert.equal(brand.operator, 'busnes.app LLC');
   const shown = JSON.stringify({ ...brand, products: Object.values(brand.products).map(({ name, short, launcherLabel }) => [name, short, launcherLabel]) });
   assert.doesNotMatch(shown, /[™®]|trade name|doing business as|Zentri/);
   assert.equal(brand.strings.technologyLine, 'Built on Ky Technologies.');
   assert.equal(brand.strings.encryptedMailSubject, '[Encrypted] Email sent by Krotri Mail');
+});
+
+test('only the Krotri brand build supplies legal links, without changing the profile strings', () => {
+  const generator = fileURLToPath(new URL('../scripts/brand.mjs', import.meta.url));
+  for (const [profile, source] of [['ky', ky], ['krotri', brand]]) {
+    const built = JSON.parse(execFileSync(process.execPath, [generator], { env: envFor(profile) }));
+    assert.deepEqual(built.strings, source.strings);
+    if (profile === 'ky') {
+      assert.equal(Object.hasOwn(source, 'legal'), false);
+      assert.equal(Object.hasOwn(built, 'legal'), false);
+    } else {
+      assert.deepEqual(built.legal, { eula: 'https://krotri.com/eula.html', privacy: 'https://krotri.com/privacy.html' });
+    }
+  }
 });
 
 test('the suite and products get the approved display and launcher names without changing IDs', () => {
