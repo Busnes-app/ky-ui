@@ -66,8 +66,8 @@ active/selected classes and product colors; spacing and orientation stay local.
 ### Syncing consumers
 
 Refresh the checked-in consumer copies with
-`npm run sync:consumers -- --root=/path/to/suite-worktrees`. `consumers.json` names the ten
-active web products and `ky-server-base`. For differently named checkouts, pass
+`npm run sync:consumers -- --root=/path/to/suite-worktrees`. `consumers.json` names the active
+web products, the private `zentri-billing` and `ky-server-base`. For differently named checkouts, pass
 `--paths=/path/to/paths.json` (a JSON object mapping repository names to absolute checkout
 paths). For a focused release copy, pass `--consumer=<inventory name>` once per selected
 product to either sync or check; every selected destination is validated before any write,
@@ -655,6 +655,8 @@ an owned temporary directory and invokes the existing exact-byte `--check`.
 It logs each checked commit, fails on fetch errors/missing/stale files, and cleans
 up on completion. Git credential helpers are disabled for these public fetches.
 It neither executes consumer code nor writes to those repos.
+The private `zentri-billing` is skipped here; its own CI runs the same `--check` against
+ky-ui's main every day and on each change to its copy.
 The `consumer-freshness` workflow runs daily, after pushes to main, and manually;
 it needs no cross-repository token. A release can legitimately turn it red until
 the corresponding consumer updates merge. Open the failed Actions run, sync the
