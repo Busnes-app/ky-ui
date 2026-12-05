@@ -13,6 +13,18 @@ identifiers when applicable. Pending PRs are not described as released fixes.
 
 ## Unreleased
 
+### 0.19.1 — Krotri operator line (pending)
+
+Based on 0.19.0 (`652608b`). Owner, 5 Dec 2026: Krotri is a registered d/b/a, so Krotri's
+`strings.operatorLine` is now "Krotri, built on Ky Technologies." (U+00A0 kept inside
+`Ky Technologies`), replacing "Krotri is operated by busnes.app LLC. Built on Ky
+Technologies." The `operator` field stays "busnes.app LLC", and the legal pages are
+unchanged. Ky's line stays "Built on Ky Technologies."
+
+Upgrade impact: resync the Krotri profile and rebuild anything that renders the operator
+line (web dists, native string resources). Footer layout rules are unchanged. No
+dependencies or stable identifiers change; no known vulnerability IDs.
+
 ### 0.19.0 — flavour slugs and full freshness report (pending)
 
 Based on 0.18.0 (`4dee897`). The `brand` slug is `ky` in `brand.json` and `krotri` in

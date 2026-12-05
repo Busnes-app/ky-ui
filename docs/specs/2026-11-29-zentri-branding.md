@@ -39,13 +39,11 @@ previous decisions and the product inventory. The stable-ID constraints still ap
 - **Domains.** The site is https://krotri.com (`site`). Hosted user addresses are
   `name@krotrimail.com`. The owner also holds krotri.app. zentri.me lapses with no redirect,
   so nothing may depend on it.
-- **Operator line.** `strings.operatorLine` is "Krotri is operated by busnes.app LLC. Built on
-  Ky Technologies." The registered d/b/a is for "Zentri.me", not Krotri, so no copy claims a
-  trade name: legal pages name busnes.app LLC as the legal entity and Krotri as the service,
-  without "doing business as". No ™ or ®.
-- **FOLLOW-UP (Krotri d/b/a):** once the owner registers a Krotri d/b/a, set `operatorLine` to
-  "Krotri is a trade name of busnes.app LLC. Built on Ky Technologies." and name "busnes.app
-  LLC, doing business as Krotri" on legal pages and in billing mail.
+- **Operator line.** `strings.operatorLine` is "Krotri, built on Ky Technologies." (owner, 5
+  Dec 2026: Krotri is now a registered d/b/a, ky-launch#11). It replaces "Krotri is operated by
+  busnes.app LLC. Built on Ky Technologies." The `operator` field stays "busnes.app LLC", and
+  the legal pages (EULA, privacy, refund) still name busnes.app LLC as the legal entity; any
+  change there is a separate legal decision. No ™ or ®.
 - **Encrypted subject.** `strings.encryptedMailSubject` is "[Encrypted] Email sent by Krotri
   Mail".
 - **Slug and IDs stay.** Product IDs and repo names stay (`zentri-billing`), except that the
@@ -77,9 +75,10 @@ repo names. Self-hosters run the Zentri apps against their own Ky server.
 | KyAuth | `kyauth` | Zentri Auth |
 | KyVault browser extension | `kyvault-extension` | Zentri Vault extension |
 
-About and sign-in screens carry the line the site footer uses, exactly (2 Dec 2026):
+About and sign-in screens carry the line the site footer uses, exactly (5 Dec 2026, replacing
+the 2 Dec line "Krotri is operated by busnes.app LLC. Built on Ky Technologies."):
 
-> Krotri is operated by busnes.app LLC. Built on Ky Technologies.
+> Krotri, built on Ky Technologies.
 
 That line shows only where busnes.app LLC runs the install (Q2). Self-hosted installs show
 "Built on Ky Technologies." instead.

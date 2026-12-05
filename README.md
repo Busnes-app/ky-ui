@@ -304,8 +304,8 @@ The links sit directly above the operator line. Krotri supplies `legal`; Ky does
 not, so self-hosted Ky gets only its operator line and no Krotri EULA. The operator
 line shrinks with its container to a `0.625rem` floor (10px at the default root size)
 and then wraps between words rather than clipping or ellipsizing. Krotri's profile
-uses U+00A0 inside `busnes.app LLC` and `Ky Technologies`; preserve those characters
-when generating native resources. Do not add `nowrap`, clipping or line clamps.
+uses U+00A0 inside `Ky Technologies`; preserve that character when generating native
+resources. Do not add `nowrap`, clipping or line clamps.
 
 ### Account footer and licence line
 
