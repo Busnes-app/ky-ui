@@ -23,7 +23,7 @@ previous decisions and the product inventory. The stable-ID constraints still ap
   uses `catalogForBrand(profile)`; Keystone replaces Ocean and Damson replaces the old Ky
   pair for both profiles when the palette catalog lands.
 - **Boundaries:** the profile only supplies display and appearance defaults. No changes to bundle IDs,
-  storage keys, headers, protocol identifiers, tenant admission or the `zentri` slug.
+  storage keys, headers, protocol identifiers or tenant admission.
   Send each profile's own encrypted outer subject, but recognize both KyPost and Krotri
   Mail placeholders in each reader. The README gives the exact vectors.
 - **Verification:** verify both target builds' actual HTML, manifest, server-rendered
@@ -48,9 +48,10 @@ previous decisions and the product inventory. The stable-ID constraints still ap
   LLC, doing business as Krotri" on legal pages and in billing mail.
 - **Encrypted subject.** `strings.encryptedMailSubject` is "[Encrypted] Email sent by Krotri
   Mail".
-- **Slug and IDs stay.** The `brand` slug stays `zentri`: like the product IDs, it is a stable
-  identifier, not display text, and no consumer shows it. Repo names stay too (`zentri-billing`), except
-  that the owner renamed the site repo `zentri-site` to `krotri-site` on 2 Dec 2026.
+- **Slug and IDs stay.** Product IDs and repo names stay (`zentri-billing`), except that the
+  owner renamed the site repo `zentri-site` to `krotri-site` on 2 Dec 2026. The `brand` slug
+  names the flavour: `ky` in `brand.json`, `krotri` in `brand-krotri.json` (ky-launch#11, 5 Dec
+  2026; it was `zentri` in both, which matched no theme in `catalogForBrand`).
 - **Check.** `check-brand.mjs` refuses any capitalised "Zentri", "Zentri.me" included, in
   user-facing files. Lowercase identifiers such as `zentri`, slugs, addresses and URLs pass.
 

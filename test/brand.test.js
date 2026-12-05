@@ -6,12 +6,48 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { buildBrand } from '../scripts/brand.mjs';
-import { chooseTheme, findPair, setServerDefaultTheme } from '../src/themes.js';
+import { catalogForBrand, chooseTheme, findPair, findTheme, pairsForBrand, setServerDefaultTheme } from '../src/themes.js';
 
 const ky = JSON.parse(await readFile(new URL('../src/brand.json', import.meta.url), 'utf8'));
 const brand = JSON.parse(await readFile(new URL('../src/brand-krotri.json', import.meta.url), 'utf8'));
 
 const envFor = profile => ({ ...process.env, KY_BRAND: profile });
+
+// The two flavours, as ky-launch#11 tables them. Icons are not a ky-ui asset: each app's
+// build copies them (generic Ky icons, or krotri-brand-assets for hosted builds).
+const NBSP = '\u00a0';
+const FLAVOURS = {
+  ky: {
+    source: ky, suite: 'Ky', theme: 'system', light: 'busnes-light', dark: 'busnes-dark', other: 'heather-pair',
+    operatorLine: 'Built on Ky Technologies.',
+    names: ['KyPost', 'KyDrive', 'KyCalendar', 'KyNotes', 'KyMessages', 'KyVault', 'KyIdentity', 'KyVerify', 'KyAuth', 'KyVault'],
+  },
+  krotri: {
+    source: brand, suite: 'Krotri', theme: 'heather-pair', light: 'heather-light', dark: 'heather-dark', other: 'busnes-pair',
+    operatorLine: `Krotri is operated by busnes.app${NBSP}LLC. Built on Ky${NBSP}Technologies.`,
+    names: ['Krotri Mail', 'Krotri Drive', 'Krotri Calendar', 'Krotri Notes', 'Krotri Chat', 'Krotri Vault',
+      'Krotri Account', 'Krotri Verify', 'Krotri Auth', 'Krotri Vault extension'],
+  },
+};
+
+test('each flavour matches the ky-launch#11 table: names, theme and operator line', () => {
+  for (const [profile, want] of Object.entries(FLAVOURS)) {
+    const { source } = want;
+    const built = JSON.parse(execFileSync(process.execPath, [fileURLToPath(new URL('../scripts/brand.mjs', import.meta.url))], { env: envFor(profile) }));
+    assert.equal(source.brand, profile, 'the slug names the flavour that catalogForBrand filters on');
+    assert.equal(source.suite, want.suite);
+    assert.deepEqual(Object.values(source.products).map(p => p.name), want.names);
+    assert.deepEqual(Object.values(built.products).map(p => p.title), want.names);
+    assert.equal(source.strings.operatorLine, want.operatorLine);
+    assert.equal(built.strings.operatorLine, want.operatorLine);
+    assert.equal(built.defaultTheme, want.theme);
+    // The picker offers the flavour's own pair and never the other flavour's.
+    const ids = catalogForBrand(source.brand).map(t => t.id);
+    assert.ok(ids.includes(want.light) && ids.includes(want.dark), `${profile} picker`);
+    assert.ok(pairsForBrand(source.brand).some(p => p.id === findTheme(want.light).pair));
+    assert.ok(!pairsForBrand(source.brand).some(p => p.id === want.other), `${profile} hides ${want.other}`);
+  }
+});
 
 test('brand builds resolve the initial theme against the shipped catalog', () => {
   assert.equal(ky.defaultTheme, 'system');
@@ -39,7 +75,6 @@ test('Ky restores the historical display names and mail subject without changing
   assert.deepEqual(Object.keys(ky), Object.keys(brand).filter(key => key !== 'legal'));
   assert.deepEqual(Object.keys(ky.strings), Object.keys(brand.strings));
   assert.equal(ky.schema, brand.schema);
-  assert.equal(ky.brand, brand.brand);
   assert.equal(ky.suite, 'Ky');
   assert.deepEqual(ky.strings, {
     operatorLine: 'Built on Ky Technologies.',
@@ -87,7 +122,6 @@ test('only the Krotri brand build supplies legal links, without changing the pro
 
 test('the suite and products get the approved display and launcher names without changing IDs', () => {
   assert.equal(brand.suite, 'Krotri');
-  assert.equal(brand.brand, 'zentri');
   assert.equal(brand.site, 'https://krotri.com');
   const labels = {
     kypost: 'Mail', kydrive: 'Drive', kycalendar: 'Calendar', kynotes: 'Notes', kymessage: 'Chat',

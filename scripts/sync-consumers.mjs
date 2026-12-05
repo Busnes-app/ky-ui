@@ -80,13 +80,18 @@ for (const [repo, assetPath] of Object.entries(consumers)) {
   }
   targets.push(target);
 }
+// --check reports every stale or missing file in every consumer, then fails once.
+const stale = [];
 for (const target of targets) {
   if (!check) await mkdir(target, { recursive: true });
   for (const [file, expected] of Object.entries(bytes)) {
     const path = join(target, file);
-    if (check) {
-      if (!(await readFile(path)).equals(expected)) throw new Error(`Stale consumer file: ${path}`);
-    } else await writeFile(path, expected);
+    if (!check) await writeFile(path, expected);
+    else if (!(await readFile(path).catch(error => { if (error.code === 'ENOENT') return null; throw error; }))?.equals(expected)) stale.push(path);
   }
+}
+if (stale.length) {
+  console.error(`Stale consumer files (${stale.length}):\n${stale.join('\n')}`);
+  process.exit(1);
 }
 console.log(`${check ? 'Checked' : 'Updated'} ${targets.length} consumers at ${pkg.version}`);

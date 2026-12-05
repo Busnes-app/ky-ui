@@ -626,10 +626,11 @@ Use `products.<id>.name` for the brand row, sign-in, About and update notices, a
 for the phone icon, not the in-app or store name. Ky has no suite site or named operator;
 its two brand lines both say "Built on Ky Technologies." Only our hosted install should
 show Krotri's `strings.operatorLine`; use `strings.technologyLine` otherwise. The `brand`
-slug (`zentri`), product IDs, bundle IDs, storage keys and API headers never change.
+slug is the flavour (`ky` or `krotri`); product IDs, bundle IDs, storage keys and API headers
+never change.
 
 **Appearance:** Use `catalogForBrand(profile)` for the picker (or `pairsForBrand(profile)`
-for pair cards). Pass the build selection `ky` or `krotri`, not the stable `brand` slug.
+for pair cards). Pass the build selection `ky` or `krotri`, which is also the profile's `brand`.
 When the palette catalog is available, Keystone replaces Ocean and Damson replaces the
 old Ky pair in both profiles. Before that update, keep the existing picker catalog;
 the generator emits `system` for any missing theme, including Heather. Rebuild with the
