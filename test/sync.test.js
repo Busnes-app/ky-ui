@@ -4,7 +4,7 @@ import { cp, mkdtemp, mkdir, writeFile, readFile, rm, symlink } from 'node:fs/pr
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { runInNewContext } from 'node:vm';
 import * as themes from '../src/themes.js';
 
@@ -86,7 +86,7 @@ test('sync preflights all worktrees, rejects symlinks and detects drift', async 
   execFileSync(process.execPath, [checker]);
   const firstConsumer = `--consumer=${entries[0][0]}`;
   await writeFile(krotriPath, built);
-  assert.throws(() => run('--check', firstConsumer), /Stale consumer file: .*brand-build-krotri\.json/);
+  assert.throws(() => run('--check', firstConsumer), /Stale consumer files \(1\):\n.*brand-build-krotri\.json\n/);
   assert.throws(() => execFileSync(process.execPath, [checker], { stdio: 'pipe' }), /brand-build-krotri\.json/);
   await writeFile(krotriPath, krotri);
   await writeFile(join(first, 'tokens.css'), 'stale');
@@ -94,6 +94,18 @@ test('sync preflights all worktrees, rejects symlinks and detects drift', async 
   run('--check', `--consumer=${entries[1][0]}`);
   assert.throws(() => run('--check', `--consumer=${entries[0][0]}`), /Stale consumer file/);
   assert.throws(() => run('--check'), /Stale consumer file/);
+  // Every stale or missing file in every consumer is listed, not just the first.
+  const other = join(root, entries[1][0], entries[1][1]);
+  const secondThemes = await readFile(join(other, 'themes.js'));
+  await writeFile(join(other, 'themes.js'), 'stale');
+  const lastVersion = join(root, entries.at(-1)[0], entries.at(-1)[1], 'VERSION');
+  const version = await readFile(lastVersion);
+  await rm(lastVersion);
+  const all = spawnSync(process.execPath, [fileURLToPath(new URL('../scripts/sync-consumers.mjs', import.meta.url)), `--root=${root}`, '--check'], { encoding: 'utf8' });
+  assert.equal(all.status, 1);
+  assert.deepEqual(all.stderr.trim().split('\n'), ['Stale consumer files (3):', join(first, 'tokens.css'), join(other, 'themes.js'), lastVersion]);
+  await writeFile(join(other, 'themes.js'), secondThemes);
+  await writeFile(lastVersion, version);
   assert.throws(() => execFileSync(process.execPath, [checker], { stdio: 'pipe' }));
   // A scoped release must repair only the named consumer, leaving every other file alone.
   const second = join(root, entries[1][0], entries[1][1]);
@@ -129,7 +141,7 @@ test('sync preflights all worktrees, rejects symlinks and detects drift', async 
   assert.equal(await readFile(buildPath, 'utf8'), enterprise);
   await writeFile(config, configBytes);
   await writeFile(buildPath, built);
-  assert.throws(() => run('--check', ...scope), /Stale consumer file: .*brand-build\.json/);
+  assert.throws(() => run('--check', ...scope), /Stale consumer files \(1\):\n.*brand-build\.json\n/);
   assert.throws(() => execFileSync(process.execPath, [checker], { stdio: 'pipe' }), /brand-build\.json/);
 });
 

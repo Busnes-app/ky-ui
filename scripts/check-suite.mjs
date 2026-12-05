@@ -4,7 +4,7 @@
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir, devNull } from 'node:os';
 import { join } from 'node:path';
-import { execFile } from 'node:child_process';
+import { execFile, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
@@ -25,8 +25,9 @@ try {
     const { stdout } = await exec('git', ['-C', checkout, 'rev-parse', 'HEAD']);
     console.log(`${repo}: ${stdout.trim()}`);
   }
-  const { stdout } = await exec(process.execPath, [fileURLToPath(new URL('./sync-consumers.mjs', import.meta.url)), `--root=${root}`, '--check', ...publicRepos.map(repo => `--consumer=${repo}`)]);
-  process.stdout.write(stdout);
+  // Show the checker's full stale list, not just its exit status.
+  const { status } = spawnSync(process.execPath, [fileURLToPath(new URL('./sync-consumers.mjs', import.meta.url)), `--root=${root}`, '--check', ...publicRepos.map(repo => `--consumer=${repo}`)], { stdio: 'inherit' });
+  process.exitCode = status ?? 1;
 } finally {
   await rm(root, { recursive: true, force: true });
 }

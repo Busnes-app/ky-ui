@@ -13,6 +13,17 @@ identifiers when applicable. Pending PRs are not described as released fixes.
 
 ## Unreleased
 
+### 0.19.0 — flavour slugs and full freshness report (pending)
+
+Based on 0.18.0 (`4dee897`). The `brand` slug is `ky` in `brand.json` and `krotri` in
+`brand-krotri.json`; both said `zentri`, which matched no themed pair in
+`catalogForBrand`. `sync-consumers.mjs --check` now lists every stale or missing file in
+every consumer before failing, instead of stopping at the first. A test pins both
+flavours to the ky-launch#11 table: names, default theme and picker, operator line.
+
+Upgrade impact: resync both profiles. Nothing generated changes except the copied JSON
+and `VERSION`. No dependencies or stable identifiers change; no known vulnerability IDs.
+
 ### 0.18.0 — shared legal footer (pending)
 
 Based on 0.17.0, source revision `7a0aea2`. Krotri's profile and generated inputs
