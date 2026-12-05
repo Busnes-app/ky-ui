@@ -59,14 +59,14 @@ for (const profile of ['ky', 'krotri']) {
   }
 }
 
-test('320px with 200% text zoom wraps only between words, without clipping the legal names', async ({ page }) => {
+test('320px with 200% text zoom wraps only between words, without clipping Ky Technologies', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 });
   await page.goto('/legal/?brand=krotri');
   const line = page.locator('.ky-legal-line');
   await expect(line).toBeVisible();
   await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
   const metrics = await line.evaluate(el => {
-    const names = ['busnes.app LLC', 'Ky Technologies'];
+    const names = ['Ky Technologies'];
     const nameRects = names.map(name => {
       const start = el.textContent.indexOf(name);
       const range = document.createRange();

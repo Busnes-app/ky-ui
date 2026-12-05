@@ -24,7 +24,7 @@ const FLAVOURS = {
   },
   krotri: {
     source: brand, suite: 'Krotri', theme: 'heather-pair', light: 'heather-light', dark: 'heather-dark', other: 'busnes-pair',
-    operatorLine: `Krotri is operated by busnes.app${NBSP}LLC. Built on Ky${NBSP}Technologies.`,
+    operatorLine: `Krotri, built on Ky${NBSP}Technologies.`,
     names: ['Krotri Mail', 'Krotri Drive', 'Krotri Calendar', 'Krotri Notes', 'Krotri Chat', 'Krotri Vault',
       'Krotri Account', 'Krotri Verify', 'Krotri Auth', 'Krotri Vault extension'],
   },
@@ -97,8 +97,8 @@ test('Ky restores the historical display names and mail subject without changing
 });
 
 test('the brand line is the krotri.com footer sentence', () => {
-  // Owner, 2 Dec 2026: no trade-name claim until a Krotri d/b/a exists, and no ™ or ®.
-  assert.equal(brand.strings.operatorLine, 'Krotri is operated by busnes.app LLC. Built on Ky Technologies.');
+  // Owner, 5 Dec 2026: Krotri is a registered d/b/a, so the line names Krotri, not the LLC. No ™ or ®.
+  assert.equal(brand.strings.operatorLine, 'Krotri, built on Ky Technologies.');
   assert.equal(brand.operator, 'busnes.app LLC');
   const shown = JSON.stringify({ ...brand, products: Object.values(brand.products).map(({ name, short, launcherLabel }) => [name, short, launcherLabel]) });
   assert.doesNotMatch(shown, /[™®]|trade name|doing business as|Zentri/);
@@ -232,7 +232,7 @@ test('check-brand flags old names in user-facing files and honours reasoned exce
     '<p>Zentri.me Drive at krotri.example or mail@Zentri.example</p>',
     '<a href="https://example.test/Zentri">Help</a>',
     '<a href="Zentri://account">Account</a>',
-    '<p data-brand="zentri" data-client="Zentri-Drive" id="Zentri_Drive">Krotri is operated by busnes.app LLC. Built on Ky Technologies.</p>',
+    '<p data-brand="zentri" data-client="Zentri-Drive" id="Zentri_Drive">Krotri, built on Ky Technologies.</p>',
     "<p>Docs at Zentri.example and Zentri.media</p><script>const host = 'Zentri.example';</script>",
   ].join('\n'));
   result = run('web');
