@@ -13,6 +13,16 @@ identifiers when applicable. Pending PRs are not described as released fixes.
 
 ## Unreleased
 
+### 0.19.2 — even app rail rows (pending)
+
+Based on 0.19.1 (`2fd0ca3`). Owner, 6 Dec 2026: the Apps rail showed five marks and a lone
+sixth on the next row. The rail list is now a grid of at most five columns that takes the
+fewest rows and spreads the links evenly (6 is 3 + 3, 7 is 4 + 3, 11 is 4 + 4 + 3), chosen
+by CSS from the number of links; order, the current-app ring and focus are unchanged.
+
+Upgrade impact: resync `shell.css`. No markup, dependency or identifier change; no known
+vulnerability IDs.
+
 ### 0.19.1 — Krotri operator line (pending)
 
 Based on 0.19.0 (`652608b`). Owner, 5 Dec 2026: Krotri is a registered d/b/a, so Krotri's
