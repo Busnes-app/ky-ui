@@ -79,3 +79,22 @@ test('app rail evidence captures', async ({ page }, testInfo) => {
     await shot('sidebar', page.locator('.ky-sidebar'));
   }
 });
+
+// Rule: the fewest rows of at most five links, spread evenly; the last row is never a lone link.
+test('rail rows stay even from 1 to 20 apps, in order', async ({ page }) => {
+  await page.goto('/');
+  const rows = n => visibleRail(page).locator('ul').evaluate((ul, n) => {
+    const proto = ul.querySelector('li');
+    ul.replaceChildren(...Array.from({ length: n }, () => proto.cloneNode(true)));
+    const ys = [...ul.children].map(li => Math.round(li.getBoundingClientRect().y));
+    return [...new Set(ys)].map(y => ys.filter(v => v === y).length);
+  }, n);
+  expect(await rows(7)).toEqual([4, 3]);
+  expect(await rows(6)).toEqual([3, 3]);
+  expect(await rows(9)).toEqual([5, 4]);
+  for (let n = 1; n <= 20; n++) {
+    const r = await rows(n);
+    expect(Math.max(...r), `${n}: ${r}`).toBeLessThanOrEqual(5);
+    expect(r.length === 1 || r.at(-1) > 1, `${n}: ${r}`).toBe(true);
+  }
+});

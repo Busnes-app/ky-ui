@@ -490,7 +490,7 @@ is empty or the request fails, as for local accounts or a server without SSO. Se
 so the page's CSP needs `img-src 'self' data:`. Render the rail twice, at the top of
 `.ky-sidebar-foot` and of `.ky-content-foot`: CSS shows the first on desktop and the
 second on phones, so only one is ever visible or in the accessibility tree. Links are
-36px on desktop and 40px on phones. `npm run generate:appmarks -- --site=<Busnes.app-site>`
+36px on desktop and 40px on phones. Rows hold at most five links and stay even up to 20 apps: 6 sit 3 + 3, 7 sit 4 + 3, never with one link alone on the last row. `npm run generate:appmarks -- --site=<Busnes.app-site>`
 rebuilds the marks from the site's icon masters (ImageMagick for the PNG ones).
 
 ### About dialog
