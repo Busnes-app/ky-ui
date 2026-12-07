@@ -17,8 +17,8 @@ identifiers when applicable. Pending PRs are not described as released fixes.
 
 Based on 0.19.1 (`2fd0ca3`). Owner, 6 Dec 2026: the Apps rail showed five marks and a lone
 sixth on the next row. The rail list is now a grid of at most five columns that takes the
-fewest rows and spreads the links evenly (6 is 3 + 3, 7 is 4 + 3, 11 is 4 + 4 + 3), chosen
-by CSS from the number of links; order, the current-app ring and focus are unchanged.
+fewest rows and spreads the links evenly (6 is 3 + 3, 7 is 4 + 3, 11 is 4 + 4 + 3, up to 20
+links), chosen by CSS from the number of links; order, the current-app ring and focus are unchanged.
 
 Upgrade impact: resync `shell.css`. No markup, dependency or identifier change; no known
 vulnerability IDs.
