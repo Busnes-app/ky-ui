@@ -20,7 +20,8 @@ spec `2026-12-07-app-keyring-integration-design.md`, section 6.2 row 2). New exp
 the browser side of KyIdentity's `#kh=` handoff. It creates the X-Wing seed (10-minute TTL),
 checks the authorize URL and `returnTo`, strips the fragment, opens the subkey with server-verified
 coordinates, caches it as a non-extractable key in IndexedDB, and seals `keyring/1` envelopes. The
-app injects its own X-Wing WASM; ky-ui ships none.
+app injects its own X-Wing WASM; ky-ui ships none. `deriveSecret` is limited to the purposes
+`master` and `backup`, which envelopes refuse, because both use the spec's one HKDF label.
 
 Upgrade impact: additive. Resync to get `keyring.js` and `keyring.d.ts`; nothing else changes.
 No dependency or identifier change; no known vulnerability IDs.

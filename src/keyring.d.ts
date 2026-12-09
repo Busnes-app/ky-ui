@@ -13,6 +13,8 @@ export interface KeyringStore {
   putSeed(row: SeedRow): Promise<unknown>;
   getSeed(keyringPk: string): Promise<SeedRow | undefined>;
   deleteSeed(keyringPk: string): Promise<unknown>;
+  /** Deletes every seed whose TTL has passed. */
+  purgeSeeds(now: number): Promise<unknown>;
   putKek(record: CachedKek): Promise<unknown>;
   getKek(): Promise<CachedKek | undefined>;
   deleteKek(): Promise<unknown>;
@@ -45,6 +47,7 @@ export function errorForStatus(status: number): KeyringError | null;
 export function loadCachedKek(store: KeyringStore, scope: string[]): Promise<CachedKek | null>;
 export function clearCachedKek(store: KeyringStore): Promise<unknown>;
 export function openKeyringStore(app: string, idb?: IDBFactory): KeyringStore;
+/** `purpose` must be `master` or `backup`; sealEnvelope and openEnvelope refuse those two. */
 export function deriveSecret(kek: CryptoKey, ctx: WrapContext): Promise<Uint8Array>;
 export function sealEnvelope(kek: CryptoKey, ctx: WrapContext, plaintext: Uint8Array): Promise<Uint8Array>;
 export function openEnvelope(kek: CryptoKey, ctx: WrapContext, envelope: Uint8Array): Promise<Uint8Array>;

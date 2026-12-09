@@ -42,6 +42,7 @@ function memoryStore() {
     putSeed: async row => void seeds.set(row.keyring_pk, row),
     getSeed: async pk => seeds.get(pk),
     deleteSeed: async pk => void seeds.delete(pk),
+    purgeSeeds: async now => { for (const [pk, row] of seeds) if (row.expiresAt <= now) seeds.delete(pk); },
     putKek: async record => void (kek = record),
     getKek: async () => kek,
     deleteKek: async () => void (kek = undefined),
@@ -75,6 +76,15 @@ async function setup({ now = () => 1_000_000, mutate, sealed = {}, kv = 1, rv = 
 const run = ({ store, binding, fragment }, now = () => 1_000_001) => consumeHandoff({ fragment, binding, expected, adapter, store, now });
 const rejects = (promise, code) => assert.rejects(promise, err => err instanceof KeyringError && err.code === code);
 
+test('beginHandoff drops seeds whose TTL has passed and keeps live ones', async () => {
+  const store = memoryStore();
+  const old = await beginHandoff({ adapter, store, now: () => 1_000 });
+  const live = await beginHandoff({ adapter, store, now: () => 1_000 + 599_999 });
+  const fresh = await beginHandoff({ adapter, store, now: () => 1_000 + 600_000 });
+  assert.deepEqual([...store.seeds.keys()].sort(), [live, fresh].sort());
+  assert.ok(!store.seeds.has(old));
+});
+
 test('beginHandoff stores a 1622-character keyring_pk and a seed that expires in ten minutes', async () => {
   const { binding, row } = await setup();
   assert.equal(binding.keyring_pk.length, 1622);
@@ -100,7 +110,7 @@ test('the key is exactly the sealed subkey (a second sealing under it matches a 
   const ctx = await setup();
   const record = await run(ctx);
   const direct = await crypto.subtle.importKey('raw', ctx.subkey, 'HKDF', false, ['deriveBits']);
-  const wrap = { app: 'notes', orgId: 'org-1', userId: 'user-1', purpose: 'p', keyVersion: 1 };
+  const wrap = { app: 'notes', orgId: 'org-1', userId: 'user-1', purpose: 'master', keyVersion: 1 };
   assert.deepEqual(await deriveSecret(record.kek, wrap), await deriveSecret(direct, wrap));
 });
 
@@ -318,6 +328,22 @@ test('a context field with a NUL or an empty value is refused', async () => {
   for (const bad of [{ orgId: 'a\0b' }, { userId: '' }, { purpose: 'x\0y' }, { app: 'a\0' }, { keyVersion: 0 }, { keyVersion: 1.5 }, { keyVersion: 2 ** 31 }]) {
     await assert.rejects(sealEnvelope(kek, { ...W, ...bad }, new Uint8Array(1)), TypeError, JSON.stringify(bad));
   }
+});
+
+test('a derived secret is never the key behind an envelope, and the purposes are kept apart', async () => {
+  const kek = await hkdfKey();
+  for (const purpose of ['master', 'backup']) {
+    const ctx = { ...W, app: 'messages', purpose };
+    await assert.rejects(sealEnvelope(kek, ctx, new Uint8Array(1)), TypeError);
+    await assert.rejects(openEnvelope(kek, ctx, new Uint8Array(40)), TypeError);
+  }
+  await assert.rejects(deriveSecret(kek, { ...W, purpose: 'recovery' }), TypeError);
+  // Same context, different roles: the secret does not decrypt an envelope sealed for it.
+  const env = await sealEnvelope(kek, { ...W, app: 'messages', purpose: 'recovery' }, new Uint8Array(32));
+  const secret = await deriveSecret(kek, { ...W, app: 'messages', purpose: 'master' });
+  const info = new TextEncoder().encode(['messages/keyring-wrap/v1', 'org-1', 'user-1', 'recovery', '1'].join('\0'));
+  const raw = await crypto.subtle.importKey('raw', secret, 'AES-GCM', false, ['decrypt']);
+  await assert.rejects(crypto.subtle.decrypt({ name: 'AES-GCM', iv: env.slice(5, 17), additionalData: info }, raw, env.slice(17)));
 });
 
 test('deriveSecret is 32 bytes and distinct per purpose, org, user and version', async () => {

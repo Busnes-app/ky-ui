@@ -71,6 +71,7 @@ export function restoreReturnHash({ storage = globalThis.sessionStorage, locatio
 export async function beginHandoff({ adapter, store, now = Date.now }) {
   const { seed, publicKey } = await adapter.generate();
   try {
+    await store.purgeSeeds(now());
     const keyringPk = encodeBytes(publicKey);
     if (publicKey.length !== XWING_PK_BYTES || keyringPk.length !== 1622) fail('downgrade_refused');
     await store.putSeed({ keyring_pk: keyringPk, seed: new Uint8Array(seed), expiresAt: now() + SEED_TTL_MS });
@@ -214,6 +215,18 @@ export function openKeyringStore(app, idb = globalThis.indexedDB) {
     putSeed: row => run('seed', 'readwrite', s => s.put(row)),
     getSeed: pk => run('seed', 'readonly', s => s.get(pk)),
     deleteSeed: pk => run('seed', 'readwrite', s => s.delete(pk)),
+    // Seeds of abandoned sign-ins, past their TTL.
+    purgeSeeds: now => db().then(d => new Promise((resolve, reject) => {
+      const tx = d.transaction('seed', 'readwrite');
+      tx.objectStore('seed').openCursor().onsuccess = e => {
+        const cursor = e.target.result;
+        if (!cursor) return;
+        if (cursor.value.expiresAt <= now) cursor.delete();
+        cursor.continue();
+      };
+      tx.oncomplete = () => resolve();
+      tx.onerror = tx.onabort = () => reject(new KeyringError('storage_unavailable'));
+    })).catch(err => { throw err instanceof KeyringError ? err : new KeyringError('storage_unavailable'); }),
     putKek: record => run('kek', 'readwrite', s => s.put(record, 'current')),
     getKek: () => run('kek', 'readonly', s => s.get('current')),
     deleteKek: () => run('kek', 'readwrite', s => s.delete('current')),
@@ -222,7 +235,12 @@ export function openKeyringStore(app, idb = globalThis.indexedDB) {
 
 // ---- keyring/1 envelopes -------------------------------------------------------------
 
-function wrapInfo({ app, orgId, userId, purpose, keyVersion }) {
+// Chat's recovery-wrap secrets use the same HKDF info as envelope keys (spec 3.2), so these purposes
+// are for deriveSecret only: an envelope under one would be readable by whoever holds the secret.
+const SECRET_PURPOSES = ['master', 'backup'];
+
+function wrapInfo({ app, orgId, userId, purpose, keyVersion }, secret = false) {
+  if (SECRET_PURPOSES.includes(purpose) !== secret) throw new TypeError('Invalid keyring wrap purpose.');
   const parts = [`${app}/keyring-wrap/v1`, orgId, userId, purpose, String(keyVersion)];
   if (parts.some(p => typeof p !== 'string' || !p || p.includes('\0')) || !Number.isInteger(keyVersion) || keyVersion < 1 || keyVersion > MAX_KEY_VERSION) {
     throw new TypeError('Invalid keyring wrap context.');
@@ -234,7 +252,7 @@ const hkdf = info => ({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(32),
 
 // 32 bytes bound to one app, org, user, purpose and key version (Chat's recovery-wrap secret).
 export async function deriveSecret(kek, ctx) {
-  return new Uint8Array(await crypto.subtle.deriveBits(hkdf(wrapInfo(ctx)), kek, 256));
+  return new Uint8Array(await crypto.subtle.deriveBits(hkdf(wrapInfo(ctx, true)), kek, 256));
 }
 
 // `0x01 || key_version[4, BE] || nonce[12] || ciphertext || tag[16]`, the info as AAD.

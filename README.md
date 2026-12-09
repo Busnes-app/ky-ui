@@ -551,7 +551,7 @@ the helper holds no network code and logs nothing. Order on the app's side:
    (a non-extractable HKDF key) or throws a `KeyringError` whose `code` is one of the spec's table.
    `restoreReturnHash` puts the stashed hash back.
 3. Later loads use `loadCachedKek`; sign-out calls `clearCachedKek`.
-4. `sealEnvelope` / `openEnvelope` write and read `keyring/1` envelopes; `deriveSecret` gives Chat's 32-byte wrap secret.
+4. `sealEnvelope` / `openEnvelope` write and read `keyring/1` envelopes; `deriveSecret` gives Chat's 32-byte wrap secret (purposes `master` and `backup` only; envelopes refuse those two, so a secret is never an envelope key).
 
 ### Update notice
 
