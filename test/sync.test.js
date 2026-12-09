@@ -35,7 +35,7 @@ test('sync preflights all worktrees, rejects symlinks and detects drift', async 
   run();
   run('--check');
   const shipped = JSON.parse(await readFile(join(first, 'VERSION'), 'utf8')).files;
-  for (const file of ['appmarks.js', 'menu.js', 'menu.d.ts', 'update.js', 'update.d.ts', 'brand.json', 'brand-build.json', 'brand-krotri.json', 'brand-build-krotri.json', 'check-brand.mjs']) assert.ok(shipped[file], file);
+  for (const file of ['appmarks.js', 'menu.js', 'menu.d.ts', 'update.js', 'update.d.ts', 'keyring.js', 'keyring.d.ts', 'brand.json', 'brand-build.json', 'brand-krotri.json', 'brand-build-krotri.json', 'check-brand.mjs']) assert.ok(shipped[file], file);
   const buildPath = join(first, 'brand-build.json');
   const built = await readFile(buildPath, 'utf8');
   const krotriPath = join(first, 'brand-build-krotri.json');
