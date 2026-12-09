@@ -7,11 +7,16 @@ document.documentElement.dataset.kyBrand = profile;
 applyThemeVariables(profile === 'krotri' ? 'heather-pair' : 'system');
 const root = document.createElement('div');
 const auth = params.get('layout') !== 'shell';
-root.className = auth ? 'ky-auth' : 'ky-legal-page';
+root.className = auth ? 'ky-auth' : 'ky-app';
 if (auth) {
   const theme = document.createElement('div');
   theme.className = 'ky-auth-theme';
   root.append(theme);
+}
+if (!auth) {
+  const side = document.createElement('aside');
+  side.className = 'ky-sidebar';
+  root.append(side);
 }
 const main = document.createElement('main');
 main.className = auth ? 'ky-auth-body' : 'ky-content';
@@ -44,5 +49,5 @@ const line = document.createElement('p');
 line.className = 'ky-legal-line';
 line.textContent = brand.strings.operatorLine;
 footer.append(line);
-root.append(footer);
+(auth ? root : main).append(footer);
 document.body.replaceChildren(root);

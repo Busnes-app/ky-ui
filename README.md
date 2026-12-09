@@ -296,9 +296,12 @@ The following JSX assumes `brand` is that build:
 
 For `.ky-auth`, put it directly after `.ky-auth-body`. For a first-run or other
 non-auth page, `.ky-legal-page` is a viewport-height flex column: put the content
-first and this footer last. For an app shell, put it at the end of that shell's
-normal document flow, not inside the narrow sidebar. It stays below long content
-and does not overlay it when text is enlarged. Do not use fixed positioning.
+first and this footer last. For an app shell, make it the **last child of the main
+content column** (`.ky-content`), after the page content. Never put it inside the sidebar,
+and never as a sibling of `.ky-app` or `.ky-sidebar` where it would run under the sidebar.
+The sidebar keeps the full shell height. The footer sits at the bottom of the column when
+content is short (`shell.css` makes a `.ky-content` that holds it a flex column) and after the
+content when it is long, without overlaying it when text is enlarged. Do not use fixed positioning.
 
 The links sit directly above the operator line. Krotri supplies `legal`; Ky does
 not, so self-hosted Ky gets only its operator line and no Krotri EULA. The operator

@@ -48,6 +48,13 @@ for (const profile of ['ky', 'krotri']) {
           fontSize: parseFloat(getComputedStyle(el).fontSize),
         };
       });
+      if (layout === 'shell') {
+        const [side, col, foot] = await Promise.all(['.ky-sidebar', '.ky-content', '.ky-legal-footer'].map(q => page.locator(q).boundingBox()));
+        await expect(page.locator('.ky-content > .ky-legal-footer:last-child')).toHaveCount(1);
+        if (page.viewportSize().width > 720) expect(foot.x).toBeGreaterThanOrEqual(side.x + side.width - 1);
+        else expect(foot.y).toBeGreaterThanOrEqual(side.y + side.height - 1);
+        expect(foot.x + foot.width).toBeLessThanOrEqual(col.x + col.width + 1);
+      }
       expect(metrics.lines).toBe(1);
       expect(metrics.clipped).toBe(false);
       expect(metrics.overflow).toBe(false);

@@ -13,6 +13,16 @@ identifiers when applicable. Pending PRs are not described as released fixes.
 
 ## Unreleased
 
+### 0.19.3 — legal footer in the main column (pending)
+
+Based on 0.19.2. Owner, 9 Dec 2026: the EULA / Privacy Policy location differed between apps.
+In an app shell, `.ky-legal-footer` is now the last child of `.ky-content`, never a sibling of
+`.ky-app`; the sidebar keeps the full shell height. `shell.css` makes a `.ky-content` that holds
+the footer a flex column, so the footer sits at the column's bottom when content is short.
+
+Upgrade impact: resync `shell.css` and move the footer inside `.ky-content`. No dependency or
+identifier change; no known vulnerability IDs.
+
 ### 0.19.2 — even app rail rows (pending)
 
 Based on 0.19.1 (`2fd0ca3`). Owner, 6 Dec 2026: the Apps rail showed five marks and a lone
