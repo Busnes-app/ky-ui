@@ -13,6 +13,18 @@ identifiers when applicable. Pending PRs are not described as released fixes.
 
 ## Unreleased
 
+### 0.20.0 — `@busnes/ky-ui/keyring` (pending)
+
+Based on 0.19.3 (`d23d380`). Owner, 9 Dec 2026: one suite keyring for the hosted apps (KyIdentity
+spec `2026-12-07-app-keyring-integration-design.md`, section 6.2 row 2). New export `keyring.js`:
+the browser side of KyIdentity's `#kh=` handoff. It creates the X-Wing seed (10-minute TTL),
+checks the authorize URL and `returnTo`, strips the fragment, opens the subkey with server-verified
+coordinates, caches it as a non-extractable key in IndexedDB, and seals `keyring/1` envelopes. The
+app injects its own X-Wing WASM; ky-ui ships none.
+
+Upgrade impact: additive. Resync to get `keyring.js` and `keyring.d.ts`; nothing else changes.
+No dependency or identifier change; no known vulnerability IDs.
+
 ### 0.19.3 — legal footer in the main column (pending)
 
 Based on 0.19.2. Owner, 9 Dec 2026: the EULA / Privacy Policy location differed between apps.

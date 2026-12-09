@@ -17,6 +17,7 @@ const files = {
   '/appmarks.js': ['../src/appmarks.js', 'text/javascript'],
   '/menu.js': ['../src/menu.js', 'text/javascript'],
   '/update.js': ['../src/update.js', 'text/javascript'],
+  '/keyring.js': ['../src/keyring.js', 'text/javascript'],
 };
 // Update notice: /update/?id=<test> is an entry document whose bundle name changes after a
 // POST to /update/release?id=<test>, as a deploy changes Vite's hashed name. Its commented-out

@@ -537,6 +537,22 @@ rebuilds the marks from the site's icon masters (ImageMagick for the PNG ones).
 The lede is one sentence. `.ky-page-action` is the page's only primary button,
 and you can leave it out. On narrow screens it wraps below the title.
 
+### Suite keyring
+
+`keyring.js` is the browser half of KyIdentity's `#kh=` handoff for hosted apps. The app injects
+its own X-Wing WASM as `{ generate(), open(seed, info, aad, packet) }` and its own server calls;
+the helper holds no network code and logs nothing. Order on the app's side:
+
+1. `beginHandoff` makes the pair and stores the seed in `ky-<app>-keyring` (IndexedDB, 10 minutes). POST
+   the returned `keyring_pk` to the app's start route, `assertAuthorizeUrl` the answer, then navigate.
+   Use `stashReturnTo` for `returnTo`: it must be a same-origin path, and its `#hash` waits in `sessionStorage`.
+2. On landing, before the router mounts, `captureFragment` strips `#kh=…`. Claim the app's binding,
+   map 404 and 429 with `errorForStatus`, then `consumeHandoff`. It returns the cached `{ kek }`
+   (a non-extractable HKDF key) or throws a `KeyringError` whose `code` is one of the spec's table.
+   `restoreReturnHash` puts the stashed hash back.
+3. Later loads use `loadCachedKek`; sign-out calls `clearCachedKek`.
+4. `sealEnvelope` / `openEnvelope` write and read `keyring/1` envelopes; `deriveSecret` gives Chat's 32-byte wrap secret.
+
 ### Update notice
 
 A tab left open across an upgrade keeps running the old build while it reads the new

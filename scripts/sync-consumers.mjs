@@ -28,7 +28,7 @@ for (const [key, path] of Object.entries(overrides)) {
   if (!(key in consumers)) throw new Error(`Unknown consumer: ${key}`);
   if (typeof path !== 'string' || !path) throw new Error(`Invalid checkout path: ${key}`);
 }
-const files = ['tokens.css', 'navigation.css', 'shell.css', 'appearance.css', 'appearance-themes.css', 'themes.js', 'themes.d.ts', 'theme.js', 'theme.d.ts', 'appmarks.js', 'appmarks.d.ts', 'menu.js', 'menu.d.ts', 'update.js', 'update.d.ts', 'check-vendor.mjs', 'brand.json', 'brand-krotri.json', 'check-brand.mjs'];
+const files = ['tokens.css', 'navigation.css', 'shell.css', 'appearance.css', 'appearance-themes.css', 'themes.js', 'themes.d.ts', 'theme.js', 'theme.d.ts', 'appmarks.js', 'appmarks.d.ts', 'menu.js', 'menu.d.ts', 'update.js', 'update.d.ts', 'keyring.js', 'keyring.d.ts', 'check-vendor.mjs', 'brand.json', 'brand-krotri.json', 'check-brand.mjs'];
 const bytes = Object.fromEntries(await Promise.all(files.map(async file => [file, await readFile(file === 'brand.json' ? brandConfig : join(root, 'src', file))])));
 for (const suffix of ['', '-krotri']) {
   bytes[`brand-build${suffix}.json`] = buildBrand(JSON.parse(bytes[`brand${suffix}.json`]));
