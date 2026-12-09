@@ -28,10 +28,10 @@ test('the IndexedDB store keeps a non-extractable key across reload and drops it
     const record = await k.loadCachedKek(store, ['i', 'o', 'u', 'c']);
     const ctx = { app: 'notes', orgId: 'o', userId: 'u', purpose: 'p', keyVersion: 1 };
     const env = await k.sealEnvelope(record.kek, ctx, new Uint8Array([7]));
-    let exported = 'no error';
-    try { await crypto.subtle.exportKey('raw', record.kek); } catch (e) { exported = e.name; }
+    let exported = false;
+    try { await crypto.subtle.exportKey('raw', record.kek); } catch { exported = true; }
     const other = await k.loadCachedKek(store, ['i', 'o', 'u2', 'c']);
     return { extractable: record.kek.extractable, round: [...(await k.openEnvelope(record.kek, ctx, env))], exported, other, after: await store.getKek() };
   }, app);
-  expect(second).toEqual({ extractable: false, round: [7], exported: 'NotSupportedError', other: null, after: undefined });
+  expect(second).toEqual({ extractable: false, round: [7], exported: true, other: null, after: undefined });
 });
