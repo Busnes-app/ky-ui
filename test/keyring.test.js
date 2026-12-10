@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   KeyringError, assertAuthorizeUrl, beginHandoff, captureFragment, clearCachedKek, consumeHandoff, deriveSecret, encodeBytes,
-  errorForStatus, loadCachedKek, openEnvelope, restoreReturnHash, safeReturnTo, sealEnvelope, stashReturnTo, wipeSeed,
+  errorForStatus, handoffTranscript, loadCachedKek, openEnvelope, restoreReturnHash, safeReturnTo, sealEnvelope, stashReturnTo, wipeSeed,
 } from '../src/keyring.js';
 
 // Test double for the app's X-Wing WASM: the public key's first 32 bytes are SHA-256(seed), and the
@@ -359,4 +360,44 @@ test('envelope key material is derived, not the cached key: the HKDF key cannot 
   const ctx = await setup();
   const { kek } = await run(ctx);
   await assert.rejects(crypto.subtle.exportKey('raw', kek));
+});
+
+const vectors = JSON.parse(readFileSync(new URL('./fixtures/keyring-handoff-vectors.json', import.meta.url), 'utf8'));
+const fromHex = hex => Uint8Array.from(hex.match(/.{2}/g), b => parseInt(b, 16));
+const toHex = bytes => [...bytes].map(b => b.toString(16).padStart(2, '0')).join('');
+
+test('cross-language canonical transcript, handoff, deriveSecret and keyring/1 vectors match byte for byte', async () => {
+  const utf8 = new TextEncoder();
+  for (const tc of vectors.canonical_transcripts) {
+    assert.equal(toHex(utf8.encode(JSON.stringify(tc.parts))), tc.expected_utf8_hex, tc.name);
+  }
+  for (const tc of vectors.handoff_xwing) {
+    const { info, aad } = handoffTranscript(tc.binding, { kh_kv: tc.key_version, kh_rv: tc.keyring_version });
+    assert.equal(toHex(aad), tc.aad_hex, `${tc.name} aad`);
+    assert.equal(toHex(info), tc.info_hex, `${tc.name} info`);
+  }
+  for (const tc of vectors.derive_secret) {
+    const kek = await crypto.subtle.importKey('raw', fromHex(tc.subkey_hex), 'HKDF', false, ['deriveKey', 'deriveBits']);
+    const got = await deriveSecret(kek, { app: tc.app, orgId: tc.org_id, userId: tc.user_id, purpose: tc.purpose, keyVersion: tc.key_version });
+    assert.equal(toHex(got), tc.expected_hex, `derive ${tc.app}/${tc.purpose}`);
+  }
+  for (const tc of vectors.keyring_v1_envelopes) {
+    const kek = await crypto.subtle.importKey('raw', fromHex(tc.subkey_hex), 'HKDF', false, ['deriveKey', 'deriveBits']);
+    const pt = await openEnvelope(kek, { app: tc.app, orgId: tc.org_id, userId: tc.user_id, purpose: tc.purpose, keyVersion: tc.key_version }, fromHex(tc.envelope_hex));
+    assert.equal(toHex(pt), tc.plaintext_hex, `envelope ${tc.app}/${tc.purpose}`);
+  }
+});
+
+test('handoffTranscript and wrapInfo reject unpaired UTF-16 surrogates', async () => {
+  const base = vectors.handoff_xwing[0];
+  const kek = await hkdfKey();
+  for (const tc of vectors.invalid_transcripts) {
+    const bad = String.fromCharCode(...tc.utf16_code_units);
+    assert.throws(
+      () => handoffTranscript({ ...base.binding, nonce: bad }, { kh_kv: base.key_version, kh_rv: base.keyring_version }),
+      err => err instanceof KeyringError && err.code === 'decrypt_failed',
+      `handoffTranscript should reject ${tc.name}`,
+    );
+    await assert.rejects(sealEnvelope(kek, { ...W, orgId: bad }, new Uint8Array(1)), TypeError, `wrapInfo should reject ${tc.name}`);
+  }
 });
