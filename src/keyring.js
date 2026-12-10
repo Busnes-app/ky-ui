@@ -109,10 +109,27 @@ export function captureFragment({ location = globalThis.location, history = glob
   return { kh: one('kh'), kh_pk: one('kh_pk'), kh_kv: one('kh_kv'), kh_rv: one('kh_rv') };
 }
 
+function hasLoneSurrogate(s) {
+  for (let i = 0; i < s.length; i += 1) {
+    const c = s.charCodeAt(i);
+    if (c >= 0xD800 && c <= 0xDBFF) {
+      if (i + 1 >= s.length) return true;
+      const next = s.charCodeAt(i + 1);
+      if (next < 0xDC00 || next > 0xDFFF) return true;
+      i += 1;
+    } else if (c >= 0xDC00 && c <= 0xDFFF) {
+      return true;
+    }
+  }
+  return false;
+}
+
 // The server-verified coordinates and the sealed subkey; the info and AAD the sender used.
 export function handoffTranscript(binding, { kh_kv: keyVersion, kh_rv: keyringVersion }) {
-  const aad = utf8.encode(JSON.stringify(['ky-keyring/1', 'handoff-xwing/2', binding.issuer, binding.org_id, binding.user_id,
-    keyringVersion, binding.client_id, keyVersion, binding.code, binding.redirect_uri, binding.keyring_pk, binding.nonce]));
+  const parts = ['ky-keyring/1', 'handoff-xwing/2', binding.issuer, binding.org_id, binding.user_id,
+    keyringVersion, binding.client_id, keyVersion, binding.code, binding.redirect_uri, binding.keyring_pk, binding.nonce];
+  if (parts.some(p => typeof p === 'string' && hasLoneSurrogate(p))) fail('decrypt_failed');
+  const aad = utf8.encode(JSON.stringify(parts));
   const label = utf8.encode('kyidentity/keyring-handoff/2\0');
   const info = new Uint8Array(label.length + aad.length);
   info.set(label);
@@ -242,7 +259,7 @@ const SECRET_PURPOSES = ['master', 'backup'];
 function wrapInfo({ app, orgId, userId, purpose, keyVersion }, secret = false) {
   if (SECRET_PURPOSES.includes(purpose) !== secret) throw new TypeError('Invalid keyring wrap purpose.');
   const parts = [`${app}/keyring-wrap/v1`, orgId, userId, purpose, String(keyVersion)];
-  if (parts.some(p => typeof p !== 'string' || !p || p.includes('\0')) || !Number.isInteger(keyVersion) || keyVersion < 1 || keyVersion > MAX_KEY_VERSION) {
+  if (parts.some(p => typeof p !== 'string' || !p || p.includes('\0') || hasLoneSurrogate(p)) || !Number.isInteger(keyVersion) || keyVersion < 1 || keyVersion > MAX_KEY_VERSION) {
     throw new TypeError('Invalid keyring wrap context.');
   }
   return utf8.encode(parts.join('\0'));
