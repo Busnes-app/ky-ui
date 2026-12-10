@@ -4,8 +4,8 @@ const units = ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB'];
 const text = value => (typeof value === 'string' ? value.trim() : '');
 
 /** The name the footer shows: the profile name, else the email, else "Account". Never a username or ID. */
-export function accountName({ name, email } = {}) {
-  return text(name) || text(email) || 'Account';
+export function accountName(user) {
+  return text(user?.name) || text(user?.email) || 'Account';
 }
 
 /** Bytes in binary units with one decimal, as KyDrive's meter: 0 B, 1.5 KiB, 10.0 GiB. */

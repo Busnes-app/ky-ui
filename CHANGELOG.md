@@ -17,13 +17,14 @@ identifiers when applicable. Pending PRs are not described as released fixes.
 
 Based on 0.20.0. Owner, 10 Dec 2026: the same person showed as an email, an internal
 `native-…` ID and a display name across the apps, and only KyDrive showed storage. New export
-`account.js`: `accountName` (profile name, else email, else "Account"; never a username or
+`account.js`: `accountName` (profile name, else email, else "Account", also for `null`; never a username or
 ID) and `formatBytes`, plus `storageMeter(used, size)`, which returns the meter's text, fill
 percentage and clamped ARIA values, or `null` for no meter. `shell.css` gains KyDrive's storage meter (`.ky-storage`,
 `.ky-storage-bar`, `.ky-storage-fill`) above the account footer's divider. README: the name
 and tooltip rule, and the meter's markup and figures (the org's suite-wide pool from
 KyIdentity `GET /api/suite/storage?sub=` on hosted installs; the app's own figure or no meter
-when self-hosted; cache about 60 s per org, or reuse the `POST /api/suite/storage` answer).
+when self-hosted; cache about 60 s per org, or reuse the `POST /api/suite/storage` answer while it is under
+about 60 s old).
 
 Upgrade impact: additive. Resync to get `account.js`, `account.d.ts` and `shell.css`; then
 render the name and the meter as the README shows and delete local equivalents (KyDrive's

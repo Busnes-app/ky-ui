@@ -396,9 +396,12 @@ repeat it in `.ky-content-foot` after the app rail for phones.
   app's server with its suite client credentials, never one app's own usage. On a
   self-hosted install there is no pool: show the app's own figure if it has one, otherwise
   leave the meter out. Never show a made-up quota.
-- **Caching:** an app that already reports its usage with `POST /api/suite/storage` shows
-  `pool_bytes` and `org_used_bytes` from its last answer and skips the read. Other apps
-  cache the read for about 60 seconds per organisation.
+- **Caching:** an app that reports its usage with `POST /api/suite/storage` may show
+  `pool_bytes` and `org_used_bytes` from its last answer, but only while that answer is
+  under about 60 seconds old: apps report only when usage changes, so an older answer can
+  be any age. Otherwise read `GET /api/suite/storage`, cached for about 60 seconds per
+  organisation. With no last answer, or an `unknown_org` answer (no figures), use the read;
+  if the read returns 404 (`ErrNoPool`), show no meter.
 
 ### Settings menu
 

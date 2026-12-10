@@ -12,6 +12,7 @@ test('the footer name is the profile name, else the email, else "Account", never
   assert.equal(accountName({ username: 'native-4b7f5e', sub: 'abc', id: 'u_1' }), 'Account');
   assert.equal(accountName({ name: ' ', email: '' }), 'Account');
   assert.equal(accountName(), 'Account');
+  assert.equal(accountName(null), 'Account');
   assert.equal(accountName({ name: 42, email: 'm@example.test' }), 'm@example.test');
 });
 
