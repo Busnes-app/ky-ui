@@ -313,9 +313,11 @@ resources. Do not add `nowrap`, clipping or line clamps.
 ### Account footer and licence line
 
 ```html
+<!-- Only where the app has a figure to show: the Storage meter below. -->
+<div class="ky-storage">…</div>
 <div class="ky-user">
   <div class="ky-user-copy">
-    <p class="ky-user-name">walter</p>
+    <p class="ky-user-name" title="Walter Example">Walter Example</p>
     <p class="ky-user-role">Everyday account</p>
   </div>
   <div class="ky-user-actions">
@@ -352,6 +354,54 @@ then the icon buttons. The role line is "Administrator" or "Everyday account".
   its admin "Server settings" stays a separate navigation item.
 - **Phones:** the footer is hidden; `.ky-mobile-actions` in the phone header holds
   the same buttons.
+- **Name:** `accountName(user)` from `account.js` (export `./account`): the KyIdentity
+  profile name (the OIDC `name` claim), else the email address, else the fixed word
+  "Account", so the line is never blank. Never a username, a subject or an internal ID
+  such as `native-…`. One exception, for self-hosted installs: a local account whose
+  login name an operator typed (such as `admin`) may pass that login name as `name`,
+  because a person chose it. Never pass a username that SSO or SCIM provisioned. Put
+  the same text in `title`, so the full name shows on hover when the line is truncated.
+
+### Storage meter
+
+```js
+import { storageMeter } from './account.js';
+const meter = storageMeter(used, size); // null: render no meter
+```
+
+```html
+<div class="ky-storage">
+  <div class="ky-storage-bar" role="meter" aria-label="Storage used" aria-valuemin="0"
+       aria-valuemax="{valuemax}" aria-valuenow="{valuenow}" aria-valuetext="{text}">
+    <span class="ky-storage-fill"></span> <!-- width: {percent}% -->
+  </div>
+  <p aria-hidden="true">{text}</p>
+</div>
+```
+
+KyDrive's original meter: a 6px track with an accent fill, then "X of Y used". Put it in
+`.ky-sidebar-foot` directly before `.ky-user`, so it sits above the footer's divider, and
+repeat it in `.ky-content-foot` after the app rail for phones.
+
+- **One function:** fill every value above from `storageMeter(used, size)` and nothing
+  else; don't format bytes or work out ARIA values yourself. It returns `null` when there
+  is no size (self-hosted without a figure, or `ErrNoPool`): render no meter then. Over
+  quota, `text` keeps the real figure while `valuenow` and `percent` stop at the size.
+- **Fill:** set the fill's `width` to `percent` through the CSSOM (React's `style` prop),
+  not a `style` attribute, so `style-src 'self'` holds.
+- **Text:** the `<p>` is `aria-hidden`, because the meter's `aria-valuetext` already
+  says the same words.
+- **Figures:** on a hosted (multi-tenant) install, the organisation's suite-wide pool from
+  KyIdentity's `GET /api/suite/storage?sub=` (`used_bytes` of `pool_bytes`), read by the
+  app's server with its suite client credentials, never one app's own usage. On a
+  self-hosted install there is no pool: show the app's own figure if it has one, otherwise
+  leave the meter out. Never show a made-up quota.
+- **Caching:** an app that reports its usage with `POST /api/suite/storage` may show
+  `pool_bytes` and `org_used_bytes` from its last answer, but only while that answer is
+  under about 60 seconds old: apps report only when usage changes, so an older answer can
+  be any age. Otherwise read `GET /api/suite/storage`, cached for about 60 seconds per
+  organisation. With no last answer, or an `unknown_org` answer (no figures), use the read;
+  if the read returns 404 (`ErrNoPool`), show no meter.
 
 ### Settings menu
 
@@ -571,8 +621,10 @@ becomes visible, on reconnecting and on a timer while visible, at most every fiv
 and compares the URLs it names, read with the browser's inert `DOMParser` exactly as the live
 page is read (comments are not elements). Vite hashes bundle names, so a new build differs. A
 different list shows `.ky-update`, a polite `role="status"` panel in the bottom corner
-("KyIdentity was updated. Reload to use the new version.", Reload, Dismiss), styled by
-`shell.css`, and checking stops. Offline, a failed request, a redirect (such as to sign-in),
+("KyIdentity was updated." and, on its own line, "Reload to use the new version.", then
+Reload and Dismiss), styled by `shell.css`, and checking stops. The two sentences are one
+plain-text message with a newline (`white-space: pre-line`), so screen readers announce it
+once; `text-wrap: pretty` keeps a long name on a narrow phone from leaving a one-word line. Offline, a failed request, a redirect (such as to sign-in),
 a non-HTML response or a page naming no assets stays quiet. It needs only `connect-src
 'self'`, adds no inline script or style, and returns a cleanup. Serve the entry document
 with `Cache-Control: no-cache`, so Reload (and every new tab) gets the new build. Reload runs

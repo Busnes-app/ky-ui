@@ -97,7 +97,7 @@ test('a new build shows one polite notice with Reload and Dismiss; it never relo
   assert.equal(notice.className, 'ky-update');
   assert.equal(notice.attrs.role, 'status');
   const [text, reload, dismiss] = notice.children;
-  assert.equal(text.textContent, 'KyIdentity was updated. Reload to use the new version.');
+  assert.equal(text.textContent, 'KyIdentity was updated.\nReload to use the new version.');
   assert.equal(reload.textContent, 'Reload');
   assert.equal(reload.type, 'button');
   assert.equal(dismiss.attrs['aria-label'], 'Dismiss');
@@ -140,7 +140,7 @@ test('the same build, an error page, a redirect, a failure or being offline stay
   page.doc.visibilityState = 'visible';
   await page.fire('doc', 'visibilitychange');
   assert.equal(page.requests.length, 7, 'becoming visible checks');
-  assert.equal(page.notice().children[0].textContent, 'This app was updated. Reload to use the new version.');
+  assert.equal(page.notice().children[0].textContent, 'This app was updated.\nReload to use the new version.');
 });
 
 test('the timer checks a visible tab, and the cleanup stops checking and removes the notice', async t => {

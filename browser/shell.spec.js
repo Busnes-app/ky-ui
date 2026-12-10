@@ -51,7 +51,7 @@ test('About opens and closes from the keyboard and names itself', async ({ page 
 
 test('shell text stays readable and nothing overflows at 390px or 1440px', async ({ page }) => {
   await page.goto('/');
-  const ratios = await page.locator('.ky-auth-brand p, .ky-auth-check, .ky-auth-link, .ky-auth-help, .ky-auth-legal, .ky-auth-submit, .ky-user-name, .ky-user-role, .ky-user-signout, .ky-icon-button, .ky-license-link, .ky-page-lede, .ky-page-action, .ky-about-version, .ky-about-meta').evaluateAll(els => {
+  const ratios = await page.locator('.ky-auth-brand p, .ky-auth-check, .ky-auth-link, .ky-auth-help, .ky-auth-legal, .ky-auth-submit, .ky-storage > p, .ky-user-name, .ky-user-role, .ky-user-signout, .ky-icon-button, .ky-license-link, .ky-page-lede, .ky-page-action, .ky-about-version, .ky-about-meta').evaluateAll(els => {
     const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
     const rgba = color => {
       ctx.clearRect(0, 0, 1, 1);
@@ -322,4 +322,33 @@ test('pre-0.10 user block keeps its text Sign out on its own full-width row', as
   expect(out.y).toBeGreaterThanOrEqual(copy.y + copy.height);
   expect(out.width).toBe(user.width);
   expect(await legacy.locator('.ky-user').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
+
+test('the storage meter sits above the account divider and reads "X of Y used"', async ({ page }, testInfo) => {
+  test.skip(!isDesktop(testInfo), 'the sidebar foot is hidden on phones');
+  await page.goto('/');
+  const meter = page.locator('.ky-sidebar .ky-storage');
+  await expect(meter.locator('p')).toHaveText('5.0 GiB of 20.0 GiB used');
+  const bar = meter.locator('[role="meter"]');
+  await expect(bar).toHaveAttribute('aria-valuetext', '5.0 GiB of 20.0 GiB used');
+  await expect(bar).toHaveAttribute('aria-valuenow', '5368709120');
+  // The visible words repeat aria-valuetext, so screen readers skip them.
+  await expect(meter.locator('p')).toHaveAttribute('aria-hidden', 'true');
+  const [m, user, track, fill] = await Promise.all([meter, page.locator('.ky-sidebar .ky-user'), bar, meter.locator('.ky-storage-fill')].map(l => l.boundingBox()));
+  // Above the divider (the footer's top border), and the fill is a quarter of the track.
+  expect(m.y + m.height).toBeLessThanOrEqual(user.y);
+  expect(track.height).toBe(6);
+  expect(Math.abs(fill.width - track.width / 4)).toBeLessThan(1);
+  // The full name is the truncated name's tooltip.
+  const name = page.locator('.ky-sidebar .ky-user-name');
+  await expect(name).toHaveAttribute('title', await name.textContent());
+});
+
+test('an over-quota meter says the real figure but clamps valuenow and the fill', async ({ page }) => {
+  await page.goto('/');
+  const bar = page.locator('.ky-content-foot .ky-storage [role="meter"]');
+  await expect(bar).toHaveAttribute('aria-valuetext', '25.0 GiB of 20.0 GiB used');
+  await expect(bar).toHaveAttribute('aria-valuenow', '21474836480');
+  await expect(bar).toHaveAttribute('aria-valuemax', '21474836480');
+  expect(await bar.locator('.ky-storage-fill').evaluate(el => el.style.width)).toBe('100%');
 });
