@@ -1,15 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { accountName, formatBytes, storagePercent, storageText } from '../src/account.js';
+import { accountName, formatBytes, storageMeter } from '../src/account.js';
 
-test('the footer name is the profile name, else the email, never anything else', () => {
+test('the footer name is the profile name, else the email, else "Account", never anything else', () => {
   assert.equal(accountName({ name: '  Matthew Beach ', email: 'm@example.test' }), 'Matthew Beach');
   assert.equal(accountName({ name: '   ', email: ' m@example.test ' }), 'm@example.test');
   assert.equal(accountName({ name: null, email: 'm@example.test' }), 'm@example.test');
   // A username, sub or internal ID passed alongside is never shown.
   assert.equal(accountName({ username: 'native-4b7f5e', sub: 'abc', email: 'm@example.test' }), 'm@example.test');
-  assert.equal(accountName({ username: 'native-4b7f5e' }), '');
-  assert.equal(accountName(), '');
+  // Never blank, and never the username, sub or ID in its place.
+  assert.equal(accountName({ username: 'native-4b7f5e', sub: 'abc', id: 'u_1' }), 'Account');
+  assert.equal(accountName({ name: ' ', email: '' }), 'Account');
+  assert.equal(accountName(), 'Account');
   assert.equal(accountName({ name: 42, email: 'm@example.test' }), 'm@example.test');
 });
 
@@ -29,14 +31,17 @@ test('bytes read as KyDrive printed them', () => {
   assert.equal(formatBytes(Number.NaN), '0 B');
 });
 
-test('the meter text and fill', () => {
-  assert.equal(storageText(0, 10 * 2 ** 30), '0 B of 10.0 GiB used');
-  assert.equal(storageText(5 * 2 ** 30, 20 * 2 ** 30), '5.0 GiB of 20.0 GiB used');
-  // No size, no meter: never a made-up quota.
-  assert.equal(storageText(5, 0), '');
-  assert.equal(storageText(5, undefined), '');
-  assert.equal(storagePercent(5, 20), 25);
-  assert.equal(storagePercent(30, 20), 100);
-  assert.equal(storagePercent(-1, 20), 0);
-  assert.equal(storagePercent(1, 0), 0);
+test('the storage meter', () => {
+  assert.deepEqual(storageMeter(5 * 2 ** 30, 20 * 2 ** 30), {
+    text: '5.0 GiB of 20.0 GiB used', percent: 25, valuenow: 5 * 2 ** 30, valuemax: 20 * 2 ** 30,
+  });
+  assert.deepEqual(storageMeter(0, 10 * 2 ** 30), { text: '0 B of 10.0 GiB used', percent: 0, valuenow: 0, valuemax: 10 * 2 ** 30 });
+  // Over quota: the words keep the real figure; the fill and valuenow stop at the size.
+  assert.deepEqual(storageMeter(25 * 2 ** 30, 20 * 2 ** 30), {
+    text: '25.0 GiB of 20.0 GiB used', percent: 100, valuenow: 20 * 2 ** 30, valuemax: 20 * 2 ** 30,
+  });
+  assert.deepEqual(storageMeter(-1, 20), { text: '0 B of 20 B used', percent: 0, valuenow: 0, valuemax: 20 });
+  assert.equal(storageMeter(Number.NaN, 20).valuenow, 0);
+  // No size, no meter: never a made-up quota (self-hosted, ErrNoPool).
+  for (const size of [0, -1, undefined, null, Number.NaN, Infinity]) assert.equal(storageMeter(5, size), null);
 });

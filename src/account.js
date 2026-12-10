@@ -3,9 +3,9 @@
 const units = ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB'];
 const text = value => (typeof value === 'string' ? value.trim() : '');
 
-/** The name the footer shows: the KyIdentity profile name, else the email. Never a username or ID. */
+/** The name the footer shows: the profile name, else the email, else "Account". Never a username or ID. */
 export function accountName({ name, email } = {}) {
-  return text(name) || text(email);
+  return text(name) || text(email) || 'Account';
 }
 
 /** Bytes in binary units with one decimal, as KyDrive's meter: 0 B, 1.5 KiB, 10.0 GiB. */
@@ -20,13 +20,17 @@ export function formatBytes(n) {
   return unit ? `${value.toFixed(1)} ${units[unit]}` : `${Math.floor(value)} B`;
 }
 
-/** "X of Y used" for a meter, or '' when there is no size to show. */
-export function storageText(used, size) {
-  return Number.isFinite(size) && size > 0 ? `${formatBytes(used)} of ${formatBytes(size)} used` : '';
-}
-
-/** The share used, 0 to 100, for the meter's fill width. */
-export function storagePercent(used, size) {
-  if (!(Number.isFinite(size) && size > 0 && Number.isFinite(used))) return 0;
-  return Math.min(100, Math.max(0, (used / size) * 100));
+/**
+ * Everything the storage meter shows, or null when there is no size (no meter).
+ * valuenow is clamped to valuemax, as role="meter" requires; text still says the real figure.
+ */
+export function storageMeter(used, size) {
+  if (!(Number.isFinite(size) && size > 0)) return null;
+  const valuenow = Math.min(size, Number.isFinite(used) && used > 0 ? used : 0);
+  return {
+    text: `${formatBytes(used)} of ${formatBytes(size)} used`,
+    percent: (valuenow / size) * 100,
+    valuenow,
+    valuemax: size,
+  };
 }

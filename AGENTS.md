@@ -15,7 +15,7 @@ Provide the shared browser design language for Ky* web products: Busnes Light/Da
 - `src/appmarks.js` owns the suite app marks for the app rail, keyed by KyIdentity client ID, plus the letter-badge fallback. `scripts/appmarks.mjs` generates the `appMarks` table from the Busnes.app-site icon masters; the app list itself comes from each product's server.
 - `src/theme.js` owns theme choice normalization, OS fallback, persistence, and application to a document.
 - `src/keyring.js` owns the browser side of the suite-keyring `#kh=` handoff: seed and key cache, binding checks, `keyring/1` envelopes. The app injects its own X-Wing WASM; ky-ui ships no crypto WASM.
-- `src/account.js` owns the account footer's words: the shown name (profile name, else email, never a username or ID) and the storage meter's text and fill.
+- `src/account.js` owns the account footer's words: the shown name (profile name, else email, else "Account"; never a username or ID) and `storageMeter`, every value the storage meter shows.
 - `src/update.js` owns the stale-build check and its reload notice (styled in `src/shell.css`); it never reloads by itself.
 - `consumers.json` lists the active product repositories and `ky-server-base`; `scripts/sync-consumers.mjs` validates their worktrees before copying shared assets, generated palette previews, the classic catalog copy `themes-browser.js` (from `src/themes.js`), and a version/hash manifest.
 - Product repositories own their page layouts, routes, product-specific components, and backend assets.

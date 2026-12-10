@@ -355,19 +355,27 @@ then the icon buttons. The role line is "Administrator" or "Everyday account".
 - **Phones:** the footer is hidden; `.ky-mobile-actions` in the phone header holds
   the same buttons.
 - **Name:** `accountName(user)` from `account.js` (export `./account`): the KyIdentity
-  profile name (the OIDC `name` claim), else the email address. Never a username, a
-  subject or an internal ID such as `native-…`. Put the same text in `title`, so the
-  full name shows on hover when the line is truncated.
+  profile name (the OIDC `name` claim), else the email address, else the fixed word
+  "Account", so the line is never blank. Never a username, a subject or an internal ID
+  such as `native-…`. One exception, for self-hosted installs: a local account whose
+  login name an operator typed (such as `admin`) may pass that login name as `name`,
+  because a person chose it. Never pass a username that SSO or SCIM provisioned. Put
+  the same text in `title`, so the full name shows on hover when the line is truncated.
 
 ### Storage meter
+
+```js
+import { storageMeter } from './account.js';
+const meter = storageMeter(used, size); // null: render no meter
+```
 
 ```html
 <div class="ky-storage">
   <div class="ky-storage-bar" role="meter" aria-label="Storage used" aria-valuemin="0"
-       aria-valuemax="21474836480" aria-valuenow="5368709120" aria-valuetext="5.0 GiB of 20.0 GiB used">
-    <span class="ky-storage-fill"></span>
+       aria-valuemax="{valuemax}" aria-valuenow="{valuenow}" aria-valuetext="{text}">
+    <span class="ky-storage-fill"></span> <!-- width: {percent}% -->
   </div>
-  <p>5.0 GiB of 20.0 GiB used</p>
+  <p aria-hidden="true">{text}</p>
 </div>
 ```
 
@@ -375,15 +383,22 @@ KyDrive's original meter: a 6px track with an accent fill, then "X of Y used". P
 `.ky-sidebar-foot` directly before `.ky-user`, so it sits above the footer's divider, and
 repeat it in `.ky-content-foot` after the app rail for phones.
 
+- **One function:** fill every value above from `storageMeter(used, size)` and nothing
+  else; don't format bytes or work out ARIA values yourself. It returns `null` when there
+  is no size (self-hosted without a figure, or `ErrNoPool`): render no meter then. Over
+  quota, `text` keeps the real figure while `valuenow` and `percent` stop at the size.
+- **Fill:** set the fill's `width` to `percent` through the CSSOM (React's `style` prop),
+  not a `style` attribute, so `style-src 'self'` holds.
+- **Text:** the `<p>` is `aria-hidden`, because the meter's `aria-valuetext` already
+  says the same words.
 - **Figures:** on a hosted (multi-tenant) install, the organisation's suite-wide pool from
   KyIdentity's `GET /api/suite/storage?sub=` (`used_bytes` of `pool_bytes`), read by the
   app's server with its suite client credentials, never one app's own usage. On a
   self-hosted install there is no pool: show the app's own figure if it has one, otherwise
   leave the meter out. Never show a made-up quota.
-- **Words and fill:** `storageText(used, size)` and `storagePercent(used, size)` from
-  `account.js`; set the fill's `width` to that percentage through the CSSOM (React's
-  `style` prop), not a `style` attribute, so `style-src 'self'` holds. `storageText`
-  returns `''` without a size: render no meter then.
+- **Caching:** an app that already reports its usage with `POST /api/suite/storage` shows
+  `pool_bytes` and `org_used_bytes` from its last answer and skips the read. Other apps
+  cache the read for about 60 seconds per organisation.
 
 ### Settings menu
 

@@ -2,7 +2,7 @@ import { applyTheme, readChoice, saveChoice, watchChoice } from '/theme.js';
 import { SYSTEM_THEME, THEME_CATALOG, THEME_PAIRS, applyThemeVariables, findTheme } from '/themes.js';
 import { appHref, appMark } from '/appmarks.js';
 import { initMenuButtons } from '/menu.js';
-import { storagePercent, storageText } from '/account.js';
+import { storageMeter } from '/account.js';
 
 const select = document.querySelector('#theme');
 const grid = document.querySelector('.ky-appearance-grid');
@@ -78,10 +78,11 @@ for (const list of document.querySelectorAll('.ky-app-rail ul')) {
 initMenuButtons();
 
 // The storage meter, as an app renders it from its used and size figures (README "Storage meter").
-for (const meter of document.querySelectorAll('.ky-storage[data-size]')) {
-  const used = Number(meter.dataset.used), size = Number(meter.dataset.size), words = storageText(used, size);
-  const bar = meter.querySelector('[role="meter"]');
-  Object.entries({ 'aria-valuemax': size, 'aria-valuenow': Math.min(used, size), 'aria-valuetext': words }).forEach(([k, v]) => bar.setAttribute(k, v));
-  meter.querySelector('.ky-storage-fill').style.width = `${storagePercent(used, size)}%`;
-  meter.querySelector('p').textContent = words;
+// The phone footer's copy is over quota.
+for (const el of document.querySelectorAll('.ky-storage[data-size]')) {
+  const { text, percent, valuenow, valuemax } = storageMeter(Number(el.dataset.used), Number(el.dataset.size));
+  const bar = el.querySelector('[role="meter"]');
+  Object.entries({ 'aria-valuemax': valuemax, 'aria-valuenow': valuenow, 'aria-valuetext': text }).forEach(([k, v]) => bar.setAttribute(k, v));
+  el.querySelector('.ky-storage-fill').style.width = `${percent}%`;
+  el.querySelector('p').textContent = text;
 }

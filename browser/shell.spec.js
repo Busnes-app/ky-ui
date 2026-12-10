@@ -332,6 +332,8 @@ test('the storage meter sits above the account divider and reads "X of Y used"',
   const bar = meter.locator('[role="meter"]');
   await expect(bar).toHaveAttribute('aria-valuetext', '5.0 GiB of 20.0 GiB used');
   await expect(bar).toHaveAttribute('aria-valuenow', '5368709120');
+  // The visible words repeat aria-valuetext, so screen readers skip them.
+  await expect(meter.locator('p')).toHaveAttribute('aria-hidden', 'true');
   const [m, user, track, fill] = await Promise.all([meter, page.locator('.ky-sidebar .ky-user'), bar, meter.locator('.ky-storage-fill')].map(l => l.boundingBox()));
   // Above the divider (the footer's top border), and the fill is a quarter of the track.
   expect(m.y + m.height).toBeLessThanOrEqual(user.y);
@@ -340,4 +342,13 @@ test('the storage meter sits above the account divider and reads "X of Y used"',
   // The full name is the truncated name's tooltip.
   const name = page.locator('.ky-sidebar .ky-user-name');
   await expect(name).toHaveAttribute('title', await name.textContent());
+});
+
+test('an over-quota meter says the real figure but clamps valuenow and the fill', async ({ page }) => {
+  await page.goto('/');
+  const bar = page.locator('.ky-content-foot .ky-storage [role="meter"]');
+  await expect(bar).toHaveAttribute('aria-valuetext', '25.0 GiB of 20.0 GiB used');
+  await expect(bar).toHaveAttribute('aria-valuenow', '21474836480');
+  await expect(bar).toHaveAttribute('aria-valuemax', '21474836480');
+  expect(await bar.locator('.ky-storage-fill').evaluate(el => el.style.width)).toBe('100%');
 });
