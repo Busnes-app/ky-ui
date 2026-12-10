@@ -313,9 +313,11 @@ resources. Do not add `nowrap`, clipping or line clamps.
 ### Account footer and licence line
 
 ```html
+<!-- Only where the app has a figure to show: the Storage meter below. -->
+<div class="ky-storage">…</div>
 <div class="ky-user">
   <div class="ky-user-copy">
-    <p class="ky-user-name">walter</p>
+    <p class="ky-user-name" title="Walter Example">Walter Example</p>
     <p class="ky-user-role">Everyday account</p>
   </div>
   <div class="ky-user-actions">
@@ -352,6 +354,36 @@ then the icon buttons. The role line is "Administrator" or "Everyday account".
   its admin "Server settings" stays a separate navigation item.
 - **Phones:** the footer is hidden; `.ky-mobile-actions` in the phone header holds
   the same buttons.
+- **Name:** `accountName(user)` from `account.js` (export `./account`): the KyIdentity
+  profile name (the OIDC `name` claim), else the email address. Never a username, a
+  subject or an internal ID such as `native-…`. Put the same text in `title`, so the
+  full name shows on hover when the line is truncated.
+
+### Storage meter
+
+```html
+<div class="ky-storage">
+  <div class="ky-storage-bar" role="meter" aria-label="Storage used" aria-valuemin="0"
+       aria-valuemax="21474836480" aria-valuenow="5368709120" aria-valuetext="5.0 GiB of 20.0 GiB used">
+    <span class="ky-storage-fill"></span>
+  </div>
+  <p>5.0 GiB of 20.0 GiB used</p>
+</div>
+```
+
+KyDrive's original meter: a 6px track with an accent fill, then "X of Y used". Put it in
+`.ky-sidebar-foot` directly before `.ky-user`, so it sits above the footer's divider, and
+repeat it in `.ky-content-foot` after the app rail for phones.
+
+- **Figures:** on a hosted (multi-tenant) install, the organisation's suite-wide pool from
+  KyIdentity's `GET /api/suite/storage?sub=` (`used_bytes` of `pool_bytes`), read by the
+  app's server with its suite client credentials, never one app's own usage. On a
+  self-hosted install there is no pool: show the app's own figure if it has one, otherwise
+  leave the meter out. Never show a made-up quota.
+- **Words and fill:** `storageText(used, size)` and `storagePercent(used, size)` from
+  `account.js`; set the fill's `width` to that percentage through the CSSOM (React's
+  `style` prop), not a `style` attribute, so `style-src 'self'` holds. `storageText`
+  returns `''` without a size: render no meter then.
 
 ### Settings menu
 

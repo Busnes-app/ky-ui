@@ -16,6 +16,7 @@ const files = {
   '/theme.js': ['../src/theme.js', 'text/javascript'],
   '/appmarks.js': ['../src/appmarks.js', 'text/javascript'],
   '/menu.js': ['../src/menu.js', 'text/javascript'],
+  '/account.js': ['../src/account.js', 'text/javascript'],
   '/update.js': ['../src/update.js', 'text/javascript'],
   '/keyring.js': ['../src/keyring.js', 'text/javascript'],
 };

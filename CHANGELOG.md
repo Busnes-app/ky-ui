@@ -13,6 +13,21 @@ identifiers when applicable. Pending PRs are not described as released fixes.
 
 ## Unreleased
 
+### 0.21.0 — one footer name and storage meter (pending)
+
+Based on 0.20.0. Owner, 10 Dec 2026: the same person showed as an email, an internal
+`native-…` ID and a display name across the apps, and only KyDrive showed storage. New export
+`account.js`: `accountName` (profile name, else email, never a username or ID), `formatBytes`,
+`storageText` and `storagePercent`. `shell.css` gains KyDrive's storage meter (`.ky-storage`,
+`.ky-storage-bar`, `.ky-storage-fill`) above the account footer's divider. README: the name
+and tooltip rule, and the meter's markup and figures (the org's suite-wide pool from
+KyIdentity `GET /api/suite/storage?sub=` on hosted installs; the app's own figure or no meter
+when self-hosted).
+
+Upgrade impact: additive. Resync to get `account.js`, `account.d.ts` and `shell.css`; then
+render the name and the meter as the README shows and delete local equivalents (KyDrive's
+`.sidebar-storage`/`.storage-bar`). No dependency or identifier change; no known vulnerability IDs.
+
 ### 0.20.0 — `@busnes/ky-ui/keyring` (pending)
 
 Based on 0.19.3 (`d23d380`). Owner, 9 Dec 2026: one suite keyring for the hosted apps (KyIdentity
