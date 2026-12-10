@@ -12,7 +12,8 @@ export function accountName({ name, email } = {}) {
 export function formatBytes(n) {
   let value = Number.isFinite(n) && n > 0 ? n : 0;
   let unit = 0;
-  while (value >= 1024 && unit < units.length - 1) {
+  // Compare the rounded figure, so 1048575 B reads 1.0 MiB, not 1024.0 KiB.
+  while (Number(value.toFixed(1)) >= 1024 && unit < units.length - 1) {
     value /= 1024;
     unit++;
   }

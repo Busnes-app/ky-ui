@@ -21,6 +21,10 @@ test('bytes read as KyDrive printed them', () => {
   assert.equal(formatBytes(10 * 2 ** 30), '10.0 GiB');
   assert.equal(formatBytes(90 * 2 ** 30), '90.0 GiB');
   assert.equal(formatBytes(3 * 2 ** 40), '3.0 TiB');
+  // A figure that rounds up to the next unit reads in that unit.
+  assert.equal(formatBytes(1048575), '1.0 MiB');
+  assert.equal(formatBytes(1023.96 * 2 ** 30), '1.0 TiB');
+  assert.equal(formatBytes(1024), '1.0 KiB');
   assert.equal(formatBytes(-1), '0 B');
   assert.equal(formatBytes(Number.NaN), '0 B');
 });
