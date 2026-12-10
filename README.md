@@ -618,8 +618,10 @@ becomes visible, on reconnecting and on a timer while visible, at most every fiv
 and compares the URLs it names, read with the browser's inert `DOMParser` exactly as the live
 page is read (comments are not elements). Vite hashes bundle names, so a new build differs. A
 different list shows `.ky-update`, a polite `role="status"` panel in the bottom corner
-("KyIdentity was updated. Reload to use the new version.", Reload, Dismiss), styled by
-`shell.css`, and checking stops. Offline, a failed request, a redirect (such as to sign-in),
+("KyIdentity was updated." and, on its own line, "Reload to use the new version.", then
+Reload and Dismiss), styled by `shell.css`, and checking stops. The two sentences are one
+plain-text message with a newline (`white-space: pre-line`), so screen readers announce it
+once; `text-wrap: pretty` keeps a long name on a narrow phone from leaving a one-word line. Offline, a failed request, a redirect (such as to sign-in),
 a non-HTML response or a page naming no assets stays quiet. It needs only `connect-src
 'self'`, adds no inline script or style, and returns a cleanup. Serve the entry document
 with `Cache-Control: no-cache`, so Reload (and every new tab) gets the new build. Reload runs

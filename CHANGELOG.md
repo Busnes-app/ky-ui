@@ -29,6 +29,12 @@ Upgrade impact: additive. Resync to get `account.js`, `account.d.ts` and `shell.
 render the name and the meter as the README shows and delete local equivalents (KyDrive's
 `.sidebar-storage`/`.storage-bar`). No dependency or identifier change; no known vulnerability IDs.
 
+Update notice line break (owner, 10 Dec 2026: "Krotri Mail was updated. Reload to use the new
+/ version." broke mid-sentence): `update.js` now writes the two sentences as one plain-text
+message with a newline, and `shell.css` gives `.ky-update-text` `white-space: pre-line` and
+`text-wrap: pretty`, so each sentence starts its own line and no line is a lone word. Resync
+`update.js` and `shell.css` together; the notice's text gains a `\n`.
+
 ### 0.20.0 — `@busnes/ky-ui/keyring` (pending)
 
 Based on 0.19.3 (`d23d380`). Owner, 9 Dec 2026: one suite keyring for the hosted apps (KyIdentity

@@ -655,7 +655,7 @@
   font-size: var(--ky-type-nav);
   line-height: 1.4;
 }
-.ky-update-text { flex: 1 1 auto; min-width: 0; margin: 0; }
+.ky-update-text { flex: 1 1 auto; min-width: 0; margin: 0; white-space: pre-line; text-wrap: pretty; }
 .ky-update-reload { flex: none; }
 .ky-update-dismiss {
   box-sizing: border-box;

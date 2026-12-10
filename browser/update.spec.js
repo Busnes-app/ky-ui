@@ -8,11 +8,11 @@ const contrast = (a, b) => {
 };
 const rgb = value => value.match(/[\d.]+/g).slice(0, 3).map(Number);
 const focus = page => page.evaluate(() => window.dispatchEvent(new Event('focus')));
-const open = async (page, testInfo) => {
+const open = async (page, testInfo, query = '') => {
   const id = `${testInfo.project.name}-${testInfo.title.length}-${Date.now()}`;
   const errors = [];
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
-  await page.goto(`/update/?id=${id}`);
+  await page.goto(`/update/?id=${id}${query}`);
   await page.waitForFunction(() => typeof window.stopWatching === 'function');
   return { id, errors, notice: page.getByRole('status') };
 };
@@ -28,7 +28,7 @@ test('the same build stays quiet; a deploy shows the notice without reloading', 
   await request.post(`/update/release?id=${id}`);
   await page.waitForTimeout(150);
   await focus(page);
-  await expect(notice).toHaveText(/KyIdentity was updated\. Reload to use the new version\./);
+  await expect(notice.locator('.ky-update-text')).toHaveText('Krotri Mail was updated.\nReload to use the new version.');
   await expect(page.locator('#note')).toHaveValue('unsaved work');
   await expect(notice.getByRole('button', { name: 'Reload' })).toBeVisible();
   await expect(notice.getByRole('button', { name: 'Dismiss' })).toBeVisible();
@@ -56,6 +56,45 @@ test('the same build stays quiet; a deploy shows the notice without reloading', 
   const ring = await notice.getByRole('button', { name: 'Dismiss' }).evaluate(el => getComputedStyle(el).outlineStyle);
   expect(ring).toBe('solid');
 });
+
+// The words of the notice text, grouped by the line they render on.
+const lines = notice => notice.locator('.ky-update-text').evaluate(el => {
+  const node = el.firstChild;
+  const rows = [];
+  for (const match of node.data.matchAll(/\S+/g)) {
+    const range = document.createRange();
+    range.setStart(node, match.index);
+    range.setEnd(node, match.index + match[0].length);
+    const top = Math.round(range.getClientRects()[0].top);
+    const row = rows.find(r => Math.abs(r.top - top) < 4);
+    if (row) row.words.push(match[0]); else rows.push({ top, words: [match[0]] });
+  }
+  return rows.sort((a, b) => a.top - b.top).map(r => r.words.join(' '));
+});
+
+// Owner, 10 Dec: "Reload to use the new / version." broke mid-sentence. Each sentence starts its
+// own line and no line is a lone word, at 360px too and for a long app name.
+for (const name of ['Krotri Mail', 'Krotri Mail for Business Workspaces']) {
+  test(`each sentence starts its own line, with no one-word line: ${name}`, async ({ page, request }, testInfo) => {
+    const width = page.viewportSize().width < 720 ? 360 : page.viewportSize().width;
+    await page.setViewportSize({ width, height: 640 });
+    const { id, errors, notice } = await open(page, testInfo, `&name=${encodeURIComponent(name)}`);
+    await request.post(`/update/release?id=${id}`);
+    await page.waitForTimeout(150);
+    await focus(page);
+    await expect(notice).toBeVisible();
+    const rows = await lines(notice);
+    const first = rows.findIndex(row => row.startsWith('Reload'));
+    expect(first, `"Reload" starts a line: ${JSON.stringify(rows)}`).toBeGreaterThan(0);
+    expect(rows.slice(0, first).join(' ')).toBe(`${name} was updated.`);
+    expect(rows.slice(first).join(' ')).toBe('Reload to use the new version.');
+    for (const row of rows) expect(row.split(' ').length, `no one-word line: ${JSON.stringify(rows)}`).toBeGreaterThan(1);
+    const box = await notice.boundingBox();
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+    expect(errors, 'no CSP or console errors').toEqual([]);
+    if (name === 'Krotri Mail') await page.screenshot({ path: testInfo.outputPath(`update-lines-${testInfo.project.name.split('-')[0]}-${width}.png`) });
+  });
+}
 
 test('Dismiss removes the notice; Reload loads the new build', async ({ page, request }, testInfo) => {
   const { id, notice } = await open(page, testInfo);
