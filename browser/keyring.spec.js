@@ -47,6 +47,9 @@ test('a memory-only handoff leaves no key in IndexedDB after reload', async ({ p
       issuer: expected.issuer, client_id: expected.clientId, redirect_uri: expected.redirectUri,
       org_id: 'org', user_id: 'user', code: 'code', nonce: 'nonce', keyring_pk: 'pk',
     };
+    const oldKek = await crypto.subtle.importKey('raw', new Uint8Array(32), 'HKDF', false, ['deriveKey']);
+    await store.putKek({ scope: [binding.issuer, binding.org_id, binding.user_id, binding.client_id],
+      keyring_version: '3f2b8c1e-5d4a-4b6f-9a10-7c2e8d9f0a11', key_version: 1, kek: oldKek, cachedAt: 1 });
     await store.putSeed({ keyring_pk: 'pk', seed: new Uint8Array(32), expiresAt: Date.now() + 60_000 });
     const packet = new Uint8Array(1169);
     packet[0] = 1;

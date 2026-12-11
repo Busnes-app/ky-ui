@@ -16,7 +16,8 @@ identifiers when applicable. Pending PRs are not described as released fixes.
 ### 0.21.1 — memory-only keyring handoffs (pending)
 
 Source change: `782202a`. Use `consumeHandoff({ persistKek: false, … })` when
-unlock requires a fresh sign-in and the handoff key must never reach IndexedDB.
+unlock requires a fresh sign-in and the handoff key must never be written to IndexedDB.
+An older cached key, if present, must be cleared before the handoff succeeds.
 Resync `keyring.js` and `keyring.d.ts`; existing callers retain their cache behavior.
 No dependency change or assigned vulnerability ID.
 
