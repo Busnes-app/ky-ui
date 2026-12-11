@@ -35,3 +35,30 @@ test('the IndexedDB store keeps a non-extractable key across reload and drops it
   }, app);
   expect(second).toEqual({ extractable: false, round: [7], exported: true, other: null, after: undefined });
 });
+
+test('a memory-only handoff leaves no key in IndexedDB after reload', async ({ page }) => {
+  await page.goto('/');
+  const app = `t${Date.now()}`;
+  const opened = await page.evaluate(async app => {
+    const { consumeHandoff, encodeBytes, openKeyringStore } = await import('/keyring.js');
+    const store = openKeyringStore(app);
+    const expected = { issuer: 'https://id.example', clientId: 'vault', redirectUri: 'https://vault.example/cb' };
+    const binding = {
+      issuer: expected.issuer, client_id: expected.clientId, redirect_uri: expected.redirectUri,
+      org_id: 'org', user_id: 'user', code: 'code', nonce: 'nonce', keyring_pk: 'pk',
+    };
+    await store.putSeed({ keyring_pk: 'pk', seed: new Uint8Array(32), expiresAt: Date.now() + 60_000 });
+    const packet = new Uint8Array(1169);
+    packet[0] = 1;
+    const fragment = { kh: encodeBytes(packet), kh_pk: 'xwing:1', kh_kv: '1', kh_rv: '3f2b8c1e-5d4a-4b6f-9a10-7c2e8d9f0a11' };
+    const adapter = { open: async () => new Uint8Array(32) };
+    const { kek } = await consumeHandoff({ fragment, binding, expected, adapter, store, persistKek: false });
+    return { extractable: kek.extractable, seedGone: (await store.getSeed('pk')) === undefined };
+  }, app);
+  expect(opened).toEqual({ extractable: false, seedGone: true });
+  await page.reload();
+  expect(await page.evaluate(async app => {
+    const { openKeyringStore } = await import('/keyring.js');
+    return (await openKeyringStore(app).getKek()) === undefined;
+  }, app)).toBe(true);
+});

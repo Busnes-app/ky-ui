@@ -107,6 +107,21 @@ test('a handoff opens, caches a non-extractable key and deletes the seed', async
   assert.deepEqual([...await openEnvelope((await ctx.store.getKek()).kek, ctxWrap, env)], [1, 2, 3]);
 });
 
+test('a memory-only handoff returns a usable key without writing or deleting a cached key', async () => {
+  const { store, binding, fragment, subkey } = await setup();
+  const kekIO = test.mock.fn(async () => { throw new Error('KEK storage unavailable'); });
+  store.putKek = kekIO;
+  store.deleteKek = kekIO;
+  const { kek } = await consumeHandoff({ fragment, binding, expected, adapter, store, persistKek: false, now: () => 1_000_001 });
+  const direct = await crypto.subtle.importKey('raw', subkey, 'HKDF', false, ['deriveBits']);
+  const wrap = { app: 'notes', orgId: 'org-1', userId: 'user-1', purpose: 'master', keyVersion: 1 };
+  assert.deepEqual(await deriveSecret(kek, wrap), await deriveSecret(direct, wrap));
+  assert.equal(kek.extractable, false);
+  assert.equal(kekIO.mock.callCount(), 0);
+  assert.equal(await store.getKek(), undefined);
+  assert.equal(store.seeds.size, 0);
+});
+
 test('the key is exactly the sealed subkey (a second sealing under it matches a direct import)', async () => {
   const ctx = await setup();
   const record = await run(ctx);
