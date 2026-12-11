@@ -13,6 +13,13 @@ identifiers when applicable. Pending PRs are not described as released fixes.
 
 ## Unreleased
 
+### 0.21.1 — memory-only keyring handoffs (pending)
+
+Source change: `782202a`. Use `consumeHandoff({ persistKek: false, … })` when
+unlock requires a fresh sign-in and the handoff key must never reach IndexedDB.
+Resync `keyring.js` and `keyring.d.ts`; existing callers retain their cache behavior.
+No dependency change or assigned vulnerability ID.
+
 ### 0.21.0 — one footer name and storage meter (pending)
 
 Based on 0.20.0. Owner, 10 Dec 2026: the same person showed as an email, an internal
