@@ -13,6 +13,13 @@ identifiers when applicable. Pending PRs are not described as released fixes.
 
 ## Unreleased
 
+### 0.21.2 — Vault and Billing app marks (pending)
+
+The app rail drew a letter badge for Krotri Vault and Billing. `appMarks` now has
+`kyvault` and the billing portal's client `zentri-billing`, drawn on a 64-unit grid in
+the suite palette (`marks/`, read by `scripts/appmarks.mjs`). Resync `appmarks.js`; no
+API change. No dependency change or assigned vulnerability ID.
+
 ### 0.21.1 — memory-only keyring handoffs (pending)
 
 Source change: `782202a`. Use `consumeHandoff({ persistKek: false, … })` when

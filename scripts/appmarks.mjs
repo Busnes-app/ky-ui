@@ -1,5 +1,6 @@
-// Writes src/appmarks.js from the Busnes.app-site icon masters: the hand-drawn SVGs cropped
-// to their badge, else icons/<name>.png downscaled to 64px (needs ImageMagick).
+// Writes src/appmarks.js from the icon masters: marks/<name>.svg (64-unit grid, for apps the
+// site has no icon for), else the Busnes.app-site hand-drawn SVGs cropped to their badge, else
+// its icons/<name>.png downscaled to 64px (needs ImageMagick).
 // Usage: node scripts/appmarks.mjs [--site=../Busnes.app-site]
 import { readFile, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
@@ -8,14 +9,23 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(fileURLToPath(import.meta.url), '../..');
 const site = resolve(process.argv.find(arg => arg.startsWith('--site='))?.slice(7) ?? join(root, '../Busnes.app-site'));
-// KyIdentity client ID -> site icon name. Both KyMessage clients share the KyMessages mark.
+// KyIdentity client ID -> icon name. Both KyMessage clients share the KyMessages mark; the
+// billing portal's client is zentri-billing (cell ZB_PORTAL_CLIENT_ID).
 const ids = {
   kypost: 'kypost', kycalendar: 'kycalendar', kydrive: 'kydrive', kynotes: 'kynotes',
   kymessage: 'kymessages', 'kymessage-chat': 'kymessages', kyidentity: 'kyidentity',
   kydns: 'kydns', kypulse: 'kypulse', kyrecovery: 'kyrecovery', kyyard: 'kyyard',
+  kyvault: 'kyvault', 'zentri-billing': 'kybilling',
 };
 
 async function mark(name) {
+  try {
+    const svg = (await readFile(join(root, 'marks', `${name}.svg`), 'utf8')).replace(/>\s+</g, '><').trim();
+    if (!svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">')) throw new Error(`${name}: unexpected marks/ SVG`);
+    return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
   try {
     const svg = await readFile(join(site, `${name}-icon.svg`), 'utf8');
     const badge = svg
