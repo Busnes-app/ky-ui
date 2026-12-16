@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { stat } from 'node:fs/promises';
 import { appHref, appMark, appMarks } from '../src/appmarks.js';
 
-const ids = ['kypost', 'kycalendar', 'kydrive', 'kynotes', 'kymessage', 'kymessage-chat', 'kyidentity', 'kydns', 'kypulse', 'kyrecovery', 'kyyard'];
+const ids = ['kypost', 'kycalendar', 'kydrive', 'kynotes', 'kymessage', 'kymessage-chat', 'kyidentity', 'kydns', 'kypulse', 'kyrecovery', 'kyyard', 'kyvault', 'zentri-billing'];
 
 test('every suite client ID has a mark: a badge SVG or a 64px PNG', () => {
   assert.deepEqual(Object.keys(appMarks).sort(), [...ids].sort());
@@ -14,7 +14,7 @@ test('every suite client ID has a mark: a badge SVG or a 64px PNG', () => {
     assert.equal(mark, appMarks[id]);
     if (mark.startsWith('data:image/svg+xml,')) {
       const svg = decodeURIComponent(mark.slice(19));
-      assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="163 162 927 928">.*<\/svg>$/, id);
+      assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="(?:163 162 927 928|0 0 64 64)">.*<\/svg>$/, id);
       assert.doesNotMatch(svg, /<script|on\w+=|href/i, id);
     } else {
       const png = Buffer.from(mark.replace(/^data:image\/png;base64,/, ''), 'base64');
