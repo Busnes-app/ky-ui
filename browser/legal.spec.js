@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
+import { codeNotice, legalFooterHTML } from '../src/legal-footer.js';
 
 for (const profile of ['ky', 'krotri']) {
   const brand = JSON.parse(await readFile(new URL(`../src/brand${profile === 'krotri' ? '-krotri' : ''}.json`, import.meta.url)));
@@ -24,6 +25,33 @@ for (const profile of ['ky', 'krotri']) {
         const text = await line.boundingBox();
         expect(row.y + row.height).toBeLessThanOrEqual(text.y + 1);
       }
+      // legal-footer.js draws it; the DOM is byte for byte the static snippet Go templates include.
+      expect(await footer.evaluate(el => el.outerHTML)).toBe(legalFooterHTML(brand));
+      const notice = footer.locator('.ky-code-notice');
+      await expect(notice).toHaveText(codeNotice(brand));
+      await expect(notice).toHaveAttribute('role', 'note');
+      const [lineBox, noticeBox] = await Promise.all([line.boundingBox(), notice.boundingBox()]);
+      expect(noticeBox.y).toBeGreaterThanOrEqual(lineBox.y + lineBox.height - 1);
+      const noticeMetrics = await notice.evaluate(el => {
+        const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+        const pixel = (...fills) => {
+          ctx.clearRect(0, 0, 1, 1);
+          for (const fill of fills) { ctx.fillStyle = fill; ctx.fillRect(0, 0, 1, 1); }
+          return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => v / 255)
+            .map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+            .reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+        };
+        const under = getComputedStyle(el.closest('footer')).backgroundColor;
+        const [ink, bg] = [pixel(under, getComputedStyle(el).color), pixel(under, getComputedStyle(el).backgroundColor)];
+        return {
+          contrast: (Math.max(ink, bg) + .05) / (Math.min(ink, bg) + .05),
+          clipped: el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight,
+          border: getComputedStyle(el).borderTopStyle,
+        };
+      });
+      expect(noticeMetrics.contrast).toBeGreaterThanOrEqual(4.5);
+      expect(noticeMetrics.clipped).toBe(false);
+      expect(noticeMetrics.border).toBe('solid');
       const metrics = await line.evaluate(el => {
         const range = document.createRange();
         range.selectNodeContents(el);
@@ -65,6 +93,13 @@ for (const profile of ['ky', 'krotri']) {
     });
   }
 }
+
+test('notice=off leaves only the links and the operator line', async ({ page }) => {
+  await page.goto('/legal/?brand=krotri&notice=off');
+  await expect(page.locator('.ky-legal-line')).toBeVisible();
+  await expect(page.locator('.ky-code-notice')).toHaveCount(0);
+  await expect(page.locator('.ky-legal-footer').getByRole('link')).toHaveText(['EULA', 'Privacy Policy']);
+});
 
 test('320px with 200% text zoom wraps only between words, without clipping Ky Technologies', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 });

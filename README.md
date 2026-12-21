@@ -17,6 +17,7 @@ shared CSS/JS primitives.
 - **Appearance picker** (`appearance.css`, `appearance-themes.css`): responsive native radio-card theme selector ([Appearance](#appearance)).
 - **Shared app shell** (`shell.css`, `navigation.css`, `menu.js`, `appmarks.js`, `update.js`): [app frame](#app-frame), [sign-in](#sign-in), [account footer](#account-footer-and-licence-line), [Settings menu](#settings-menu) & [Settings page](#settings-page), [app rail](#app-rail), [About dialog](#about-dialog), [page head](#page-head), [update notice](#update-notice), and [status pills](#status-vs-action).
 - **Brand** (`brand.json`, `brand-krotri.json`, `check-brand.mjs`): build-time display names and a CI check for wrong-brand output ([Brand](#brand)).
+- **Legal footer** (`legal-footer.js`, `legal-footer.html`, `legal-footer-krotri.html`): the EULA · Privacy Policy links, operator line and code-not-verified notice, rendered from the brand build ([Legal footer](#legal-footer)).
 - **Design guidance**: the reusable [Ky suite UI skill](skills/ky-suite-ui/SKILL.md).
 
 See [CHANGELOG.md](CHANGELOG.md) for per-version additions and upgrade impact,
@@ -255,7 +256,7 @@ decorative and `aria-hidden="true"`; navigation icons are 16px.
     </form>
     <p class="ky-auth-help">Notes are encrypted in this browser before they reach the server.</p>
   </div>
-  <!-- Render the legal footer here from the selected brand build, as below. -->
+  <!-- The legal footer from legal-footer.js or the static snippet, as below. -->
 </main>
 ```
 
@@ -279,20 +280,48 @@ decorative and `aria-hidden="true"`; navigation icons are 16px.
 
 ### Legal footer
 
-Render this from the selected **generated** brand build on sign-in and first-run pages
-and at the end of the app shell. Text and URLs must not be retyped in the product.
-The following JSX assumes `brand` is that build:
+Never hand-write this footer: render it with `legal-footer.js` (any framework or none) or
+include the generated static snippet (Go templates, static sites). Both draw the same markup
+from the selected **generated** brand build, so the text, URLs and order cannot drift. Adopt it
+in your usual ky-ui sync: sync copies `legal-footer.js`, `legal-footer.d.ts`,
+`legal-footer.html` (Ky) and `legal-footer-krotri.html`, then delete the product's own
+`LegalFooter` component or template and any local `.ky-code-notice` rule (`shell.css` has it).
+
+The footer is, in order:
+
+1. the links row **EULA · Privacy Policy**, from the brand's `legal` URLs. Krotri supplies
+   `legal`; Ky does not, so self-hosted Ky gets no Krotri EULA and no links row;
+2. the line `strings.operatorLine` ("Krotri, built on Ky Technologies." for Krotri,
+   "Built on Ky Technologies." for Ky);
+3. the "Code not verified: you're trusting <suite>'s server for this page." notice
+   (`.ky-code-notice`, `role="note"`). It shows on every app page, so leave `notice` at its default.
+
+The licence line stays in the sidebar (and `.ky-content-foot` on phones), outside this footer.
+
+```js
+import brand from './ky-ui/brand-build.json'; // the selected build: brand-build-krotri.json for Krotri
+import { renderLegalFooter, fillLegalFooter } from './ky-ui/legal-footer.js';
+
+main.append(renderLegalFooter(brand));          // plain DOM: a new <footer class="ky-legal-footer">
+```
 
 ```jsx
-<footer className="ky-legal-footer">
-  {brand.legal && <div className="ky-legal-links">
-    <a href={brand.legal.eula} target="_blank" rel="noopener noreferrer">EULA</a>
-    <span aria-hidden="true">·</span>
-    <a href={brand.legal.privacy} target="_blank" rel="noopener noreferrer">Privacy Policy</a>
-  </div>}
-  <p className="ky-legal-line">{brand.strings.operatorLine}</p>
-</footer>
+// React: the element is React's, its children are ky-ui's. Angular: call fillLegalFooter in ngAfterViewInit.
+<footer className="ky-legal-footer" ref={el => { if (el) fillLegalFooter(el, brand); }} />
 ```
+
+```html
+<!-- Go html/template: parse the snippet your build tag selects (legal-footer-krotri.html for the
+     hosted tag, legal-footer.html otherwise) into the template set and include it with
+     {{template "legal-footer-krotri.html"}}. As a string value it would be escaped. -->
+<footer class="ky-legal-footer"><div class="ky-legal-links"><a href="https://krotri.com/eula.html" target="_blank" rel="noopener noreferrer">EULA</a><span aria-hidden="true">·</span><a href="https://krotri.com/privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a></div><p class="ky-legal-line">Krotri, built on Ky&nbsp;Technologies.</p><p class="ky-code-notice" role="note">Code not verified: you're trusting Krotri's server for this page.</p></footer>
+```
+
+`legalFooterHTML(brand)` returns the same string as `renderLegalFooter(brand).outerHTML`,
+and `legalFooterModel(brand)` the checked parts; both throw on a missing line or a non-https
+legal URL. `npm run generate:legal-footer` regenerates the committed snippets after a profile
+change; a unit test fails if they are stale. A Krotri `check-brand.mjs --built` run fails any
+sign-in or shell page without this exact footer (see [Brand](#brand) CI).
 
 For `.ky-auth`, put it directly after `.ky-auth-body`. For a first-run or other
 non-auth page, `.ky-legal-page` is a viewport-height flex column: put the content
@@ -720,7 +749,13 @@ emitted text, using the expected `KY_BRAND` from the release job in both command
 build output (for example `web/dist`, or decoded native display metadata), not the vendored
 inputs. The checker rejects Krotri in public output, the selected profile's legacy names,
 and old display uses of `Zentri`. The Krotri artifact check also requires a Krotri display
-marker; a URL or comment alone does not count. This text check does not inspect binary
+marker; a URL or comment alone does not count. A Krotri `--built` run also fails any
+built HTML sign-in or shell page (an element whose class is `ky-auth` or `ky-app`) whose
+`.ky-legal-footer` lacks exactly the EULA then Privacy Policy links with the brand's URLs,
+followed by `.ky-legal-line` holding `strings.operatorLine` (U+00A0 included, as the
+character, `&nbsp;` or `&#160;`). Script bundles that render a shell (an SPA) must carry the
+footer classes, both labels and URLs and the operator line across their chunks; this does not
+prove the footer renders, so keep the product's own render test. This text check does not inspect binary
 resources or prove runtime rendering; assert the expected title/label and unchanged IDs
 from both real builds in the consumer. Tracked mode skips tests, build output and the ky-ui
 copy. Exceptions for stable identifiers or historic read-only recognition go in
