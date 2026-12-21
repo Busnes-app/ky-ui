@@ -13,6 +13,30 @@ identifiers when applicable. Pending PRs are not described as released fixes.
 
 ## Unreleased
 
+### 0.22.0 — one legal footer renderer (pending)
+
+Owner, 21 Dec 2026: the Krotri legal footer had been hand-copied from the README into six React
+`LegalFooter.tsx` files, a Go template and an Angular component, and the copies drifted. New
+export `legal-footer.js` (`@busnes/ky-ui/legal-footer`, dependency- and import-free) renders it
+from the brand build: the links row **EULA · Privacy Policy** (brand `legal`, Krotri only), the
+line `strings.operatorLine`, and the "Code not verified: you're trusting <suite>'s server for
+this page." notice that every app page shows. `renderLegalFooter` returns a new element,
+`fillLegalFooter` fills one a framework owns, `legalFooterHTML` returns the same markup as a
+string, and `legalFooterModel`/`codeNotice` the checked parts; each throws on a missing line or
+a non-https legal URL. `scripts/legal-footer.mjs` generates the static snippets: `legal-footer.html` (Ky) and
+`legal-footer-krotri.html` for app pages such as Go templates, with the notice, and
+`legal-footer-site.html` and `legal-footer-krotri-site.html` for static sites, which are not
+app pages and never show it. Sync ships all four with the module and `legal-footer.d.ts`. `shell.css` gains `.ky-code-notice`,
+KyIdentity's box. `check-brand.mjs --built` now fails a Krotri build whose built sign-in or
+shell HTML (`ky-auth`/`ky-app`) lacks the exact links and operator line, or whose shell script
+bundles lack them (U+00A0 included); the notice is not checked.
+
+Upgrade impact: additive for the renderer. Resync, render the footer with `legal-footer.js`
+or the snippet (README `### Legal footer`), and delete the product's `LegalFooter` copy and
+local `.ky-code-notice` rule. A Krotri release job running `check-brand.mjs --built` on a
+sign-in or shell page with a hand-made footer that differs from the brand now fails. No
+dependency change or assigned vulnerability ID.
+
 ### 0.21.2 — Vault and Billing app marks (pending)
 
 The app rail drew a letter badge for Krotri Vault and Billing. `appMarks` now has

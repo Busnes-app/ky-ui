@@ -16,6 +16,7 @@ Provide the shared browser design language for Ky* web products: Busnes Light/Da
 - `src/theme.js` owns theme choice normalization, OS fallback, persistence, and application to a document.
 - `src/keyring.js` owns the browser side of the suite-keyring `#kh=` handoff: seed and key cache, binding checks, `keyring/1` envelopes. The app injects its own X-Wing WASM; ky-ui ships no crypto WASM.
 - `src/account.js` owns the account footer's words: the shown name (profile name, else email, else "Account"; never a username or ID) and `storageMeter`, every value the storage meter shows.
+- `src/legal-footer.js` owns the legal footer every app shows (EULA · Privacy Policy from the brand's `legal`, then `strings.operatorLine`, then the "Code not verified" notice), rendered from the brand build as DOM or static HTML; `scripts/legal-footer.mjs` generates the committed static snippets: `src/legal-footer.html` (Ky) and `src/legal-footer-krotri.html` for app pages (Go templates), with the notice, and `src/legal-footer-site.html` and `src/legal-footer-krotri-site.html` for static sites, without it (static sites are not app pages). `shell.css` owns its look (`.ky-legal-*`, `.ky-code-notice`). Consumers adopt it in their usual ky-ui sync and delete hand-copied footers; `check-brand.mjs --built` fails a Krotri sign-in or shell page without the exact links and line (U+00A0 included); it does not check the notice.
 - `src/update.js` owns the stale-build check and its reload notice (styled in `src/shell.css`); it never reloads by itself.
 - `consumers.json` lists the active product repositories and `ky-server-base`; `scripts/sync-consumers.mjs` validates their worktrees before copying shared assets, generated palette previews, the classic catalog copy `themes-browser.js` (from `src/themes.js`), and a version/hash manifest.
 - Product repositories own their page layouts, routes, product-specific components, and backend assets.
@@ -36,6 +37,7 @@ Provide the shared browser design language for Ky* web products: Busnes Light/Da
 - Compatibility aliases map existing product variables to shared tokens. Product adapters retain saved theme keys and named palettes. A bare `.ky-nav-item` owns state styling only; products own geometry, except inside `.ky-nav` and the shell parts in `shell.css`.
 - The selected page remains obvious without relying on color alone: use a surface change and an accent rail.
 - This package is browser-facing and stays separate from the Go-only `ky-primitives` library.
+- The legal footer is never hand-written in ky-ui fixtures, docs or consumers: change the brand profile or `legal-footer.js`, rerun `npm run generate:legal-footer`, and keep the README snippet equal to the generated one. The licence line stays in the sidebar, outside the footer.
 - Integration examples use same-origin external scripts compatible with `script-src 'self'`; deferred modules do not promise saved-choice application before first paint. Products that promise it load the generated classic `themes-browser.js` (`window.kyThemes`) and their adapter synchronously in the head, building pickers after `DOMContentLoaded`.
 
 ## Work Guidance
