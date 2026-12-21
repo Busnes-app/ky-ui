@@ -155,6 +155,9 @@ test('check-brand --built fails a Krotri sign-in or shell page without the exact
     assert.match(result.stderr, pattern);
   };
   await fails('', /dist\/index\.html: Krotri sign-in or shell page legal footer: no <footer class="ky-legal-footer">/);
+  // A nested tag or an out-of-range entity neither hides a wrong line nor crashes the check.
+  await fails(footer.replace('Krotri, built', 'Krotri<<b>x>, built'), /line "Krotrix>, built on Ky.Technologies\.", want/);
+  await fails(footer.replace('Krotri, built', '&#99999999;Krotri, built'), /line "&#99999999;Krotri/);
   await fails(`<!-- ${footer} -->`, /no <footer/, 'ky-app');
   await fails(footer.replace('&nbsp;', ' '), /line "Krotri, built on Ky Technologies\.", want/);
   await fails(footer.replace(/<p class="ky-legal-line">.*?<\/p>/, ''), /no <p class="ky-legal-line">/);

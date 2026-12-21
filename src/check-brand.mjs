@@ -86,15 +86,24 @@ if (built && !files.length) throw new Error('check-brand: no built text artifact
 // in JS) are checked together, since a bundler may split the shell and the footer.
 const shellHtml = /\bclass\s*=\s*(["'])(?:(?!\1)[^>])*?(?<![\w-])ky-(?:auth|app)(?![\w-])/i;
 const shellScript = /["'`\s]ky-(?:auth|app)["'`\s]/;
+// Text is only compared here, never written as HTML; removal still repeats until nothing
+// changes, so a nested `<<b>a>` or `<!<!---->--` leaves no tag or comment behind.
+const strip = (value, pattern, by) => {
+  for (let last; last !== value;) [last, value] = [value, value.replace(pattern, by)];
+  return value;
+};
+const uncomment = html => strip(html, /<!--[\s\S]*?(?:-->|$)/g, ' ');
 const decode = value => value
-  .replace(/&(?:#(\d+)|#x([\da-f]+)|(\w+));/gi, (entity, dec, hex, name) => dec || hex
-    ? String.fromCodePoint(Number.parseInt(dec ?? hex, dec ? 10 : 16))
-    : ({ nbsp: '\u00a0', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" })[name.toLowerCase()] ?? entity);
-const textOf = html => decode(html.replace(/<[^>]*>/g, '')).replace(/[\t\n\f\r ]+/g, ' ').trim();
+  .replace(/&(?:#(\d+)|#x([\da-f]+)|(\w+));/gi, (entity, dec, hex, name) => {
+    if (!dec && !hex) return ({ nbsp: '\u00a0', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" })[name.toLowerCase()] ?? entity;
+    const point = Number.parseInt(dec ?? hex, dec ? 10 : 16);
+    return point <= 0x10ffff ? String.fromCodePoint(point) : entity;
+  });
+const textOf = html => decode(strip(html, /<[^>]*>/g, '')).replace(/[\t\n\f\r ]+/g, ' ').trim();
 const hasClass = name => new RegExp(`\\bclass\\s*=\\s*(["'])(?:(?!\\1)[^>])*?(?<![\\w-])${name}(?![\\w-])(?:(?!\\1)[^>])*\\1`, 'i');
 const legalLinks = brand.legal ? [['EULA', brand.legal.eula], ['Privacy Policy', brand.legal.privacy]] : [];
 function footerProblems(html) {
-  html = html.replace(/<!--[\s\S]*?(?:-->|$)/g, ' ');
+  html = uncomment(html);
   const open = [...html.matchAll(/<footer\b[^>]*>/gi)].find(tag => hasClass('ky-legal-footer').test(tag[0]));
   if (!open) return ['no <footer class="ky-legal-footer">'];
   const body = html.slice(open.index + open[0].length).split(/<\/footer\s*>/i)[0];
@@ -136,7 +145,7 @@ for (const file of files) {
   const state = { close: null };
   const content = await readFile(file, 'utf8');
   if (built && krotri) {
-    if (/\.html$/i.test(file) && shellHtml.test(content.replace(/<!--[\s\S]*?(?:-->|$)/g, ' '))) {
+    if (/\.html$/i.test(file) && shellHtml.test(uncomment(content))) {
       for (const problem of footerProblems(content)) found.push(`${file}: Krotri sign-in or shell page legal footer: ${problem}`);
     } else if (/\.m?js$/i.test(file)) scripts.push([file, content]);
   }
