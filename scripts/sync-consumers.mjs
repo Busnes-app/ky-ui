@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { dirname, join, resolve, relative, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildBrand } from './brand.mjs';
-import { legalFooterSnippet } from './legal-footer.mjs';
+import { legalFooterSnippet, SNIPPETS } from './legal-footer.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const consumers = JSON.parse(await readFile(join(root, 'consumers.json'), 'utf8'));
@@ -34,9 +34,11 @@ const bytes = Object.fromEntries(await Promise.all(files.map(async file => [file
 for (const suffix of ['', '-krotri']) {
   bytes[`brand-build${suffix}.json`] = buildBrand(JSON.parse(bytes[`brand${suffix}.json`]));
   files.push(`brand-build${suffix}.json`);
-  // The static legal footer for Go templates and static sites, from the same profile bytes.
-  bytes[`legal-footer${suffix}.html`] = Buffer.from(legalFooterSnippet(JSON.parse(bytes[`brand${suffix}.json`]), `brand${suffix}.json`));
-  files.push(`legal-footer${suffix}.html`);
+}
+// The static legal footers (app pages and static sites), from the same profile bytes as the builds.
+for (const [file, { source, site }] of Object.entries(SNIPPETS)) {
+  bytes[file] = Buffer.from(legalFooterSnippet(JSON.parse(bytes[source]), source, { site }));
+  files.push(file);
 }
 // Palette previews and stylesheet-free consumers derive from the CSS source.
 const css = bytes['tokens.css'].toString();

@@ -88,10 +88,19 @@ test('renderLegalFooter and fillLegalFooter build the same DOM', () => {
 });
 
 test('the static snippets are generated from the profiles and current', async () => {
-  for (const [file, source] of Object.entries(SNIPPETS)) {
+  assert.deepEqual(Object.keys(SNIPPETS).sort(), ['legal-footer-krotri-site.html', 'legal-footer-krotri.html', 'legal-footer-site.html', 'legal-footer.html']);
+  for (const [file, { source, site }] of Object.entries(SNIPPETS)) {
     const brand = JSON.parse(await readFile(new URL(`../src/${source}`, import.meta.url), 'utf8'));
-    assert.equal(await readFile(new URL(`../src/${file}`, import.meta.url), 'utf8'), legalFooterSnippet(brand, source), `${file}: run npm run generate:legal-footer`);
+    const snippet = await readFile(new URL(`../src/${file}`, import.meta.url), 'utf8');
+    assert.equal(snippet, legalFooterSnippet(brand, source, { site }), `${file}: run npm run generate:legal-footer`);
+    assert.equal(site, file.endsWith('-site.html'), file);
+    // App pages carry the notice; static sites are not app pages and never do.
+    assert.equal(snippet.includes('Code not verified'), !site, file);
+    assert.ok(snippet.includes(legalFooterHTML(brand, { notice: !site })), file);
   }
+  const krotriSite = await readFile(new URL('../src/legal-footer-krotri-site.html', import.meta.url), 'utf8');
+  assert.equal(krotriSite.split('\n')[1], legalFooterHTML(krotri, { notice: false }));
+  assert.match(krotriSite, /EULA<\/a>.*Privacy Policy<\/a><\/div><p class="ky-legal-line">Krotri, built on Ky&nbsp;Technologies\.<\/p><\/footer>/);
   assert.equal(legalFooterHTML(krotri), '<footer class="ky-legal-footer"><div class="ky-legal-links">'
     + '<a href="https://krotri.com/eula.html" target="_blank" rel="noopener noreferrer">EULA</a><span aria-hidden="true">·</span>'
     + '<a href="https://krotri.com/privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a></div>'
@@ -128,6 +137,9 @@ test('check-brand --built fails a Krotri sign-in or shell page without the exact
 
   await write('index.html', page(footer));
   assert.equal(check('krotri').status, 0, check('krotri').stderr);
+  // The notice is not gated: the site variant passes the links-and-line check as well.
+  await write('index.html', page(legalFooterHTML(krotri, { notice: false })));
+  assert.equal(check('krotri').status, 0);
   await write('index.html', page(footer, 'ky-app shell'));
   assert.equal(check('krotri').status, 0);
   // Go's html/template and hand-written pages may spell the line's U+00A0 differently.

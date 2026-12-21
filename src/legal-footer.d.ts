@@ -5,7 +5,7 @@ export interface LegalFooterBrand {
   strings: { operatorLine: string };
 }
 export interface LegalFooterOptions {
-  /** The "Code not verified" notice under the operator line; default true (every app page). */
+  /** The "Code not verified" notice under the operator line. Default true: every app page shows it. Only a static site (not an app page) passes false. */
   notice?: boolean;
 }
 export interface LegalFooterModel {

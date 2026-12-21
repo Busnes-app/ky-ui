@@ -27,7 +27,8 @@ export function codeNotice(brand) {
 
 /**
  * What the footer shows, checked: the links (only when the brand has `legal`), the operator
- * line and, unless `notice` is false, the code-not-verified notice.
+ * line and, unless `notice` is false, the code-not-verified notice. Every app page shows the
+ * notice; only a static site, which is not an app page, passes `notice: false`.
  */
 export function legalFooterModel(brand, { notice = true } = {}) {
   const line = text(brand?.strings?.operatorLine, 'brand.strings.operatorLine');

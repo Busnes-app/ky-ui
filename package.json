@@ -21,6 +21,8 @@
     "./legal-footer": "./src/legal-footer.js",
     "./legal-footer.html": "./src/legal-footer.html",
     "./legal-footer-krotri.html": "./src/legal-footer-krotri.html",
+    "./legal-footer-site.html": "./src/legal-footer-site.html",
+    "./legal-footer-krotri-site.html": "./src/legal-footer-krotri-site.html",
     "./brand.json": "./src/brand.json"
   },
   "scripts": {

@@ -23,12 +23,13 @@ line `strings.operatorLine`, and the "Code not verified: you're trusting <suite>
 this page." notice that every app page shows. `renderLegalFooter` returns a new element,
 `fillLegalFooter` fills one a framework owns, `legalFooterHTML` returns the same markup as a
 string, and `legalFooterModel`/`codeNotice` the checked parts; each throws on a missing line or
-a non-https legal URL. `scripts/legal-footer.mjs` generates the static snippets
-`legal-footer.html` (Ky) and `legal-footer-krotri.html` for Go templates and static sites;
-sync ships both with the module and `legal-footer.d.ts`. `shell.css` gains `.ky-code-notice`,
+a non-https legal URL. `scripts/legal-footer.mjs` generates the static snippets: `legal-footer.html` (Ky) and
+`legal-footer-krotri.html` for app pages such as Go templates, with the notice, and
+`legal-footer-site.html` and `legal-footer-krotri-site.html` for static sites, which are not
+app pages and never show it. Sync ships all four with the module and `legal-footer.d.ts`. `shell.css` gains `.ky-code-notice`,
 KyIdentity's box. `check-brand.mjs --built` now fails a Krotri build whose built sign-in or
 shell HTML (`ky-auth`/`ky-app`) lacks the exact links and operator line, or whose shell script
-bundles lack them.
+bundles lack them (U+00A0 included); the notice is not checked.
 
 Upgrade impact: additive for the renderer. Resync, render the footer with `legal-footer.js`
 or the snippet (README `### Legal footer`), and delete the product's `LegalFooter` copy and

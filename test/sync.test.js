@@ -35,9 +35,9 @@ test('sync preflights all worktrees, rejects symlinks and detects drift', async 
   run();
   run('--check');
   const shipped = JSON.parse(await readFile(join(first, 'VERSION'), 'utf8')).files;
-  for (const file of ['appmarks.js', 'menu.js', 'menu.d.ts', 'update.js', 'update.d.ts', 'keyring.js', 'keyring.d.ts', 'legal-footer.js', 'legal-footer.d.ts', 'legal-footer.html', 'legal-footer-krotri.html', 'brand.json', 'brand-build.json', 'brand-krotri.json', 'brand-build-krotri.json', 'check-brand.mjs']) assert.ok(shipped[file], file);
+  for (const file of ['appmarks.js', 'menu.js', 'menu.d.ts', 'update.js', 'update.d.ts', 'keyring.js', 'keyring.d.ts', 'legal-footer.js', 'legal-footer.d.ts', 'legal-footer.html', 'legal-footer-krotri.html', 'legal-footer-site.html', 'legal-footer-krotri-site.html', 'brand.json', 'brand-build.json', 'brand-krotri.json', 'brand-build-krotri.json', 'check-brand.mjs']) assert.ok(shipped[file], file);
   // The synced static footers are the committed snippets, generated from the same profiles.
-  for (const file of ['legal-footer.html', 'legal-footer-krotri.html']) {
+  for (const file of ['legal-footer.html', 'legal-footer-krotri.html', 'legal-footer-site.html', 'legal-footer-krotri-site.html']) {
     assert.equal(await readFile(join(first, file), 'utf8'), await readFile(new URL(`../src/${file}`, import.meta.url), 'utf8'), file);
   }
   const buildPath = join(first, 'brand-build.json');

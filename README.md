@@ -281,11 +281,19 @@ decorative and `aria-hidden="true"`; navigation icons are 16px.
 ### Legal footer
 
 Never hand-write this footer: render it with `legal-footer.js` (any framework or none) or
-include the generated static snippet (Go templates, static sites). Both draw the same markup
+include a generated static snippet (Go templates, static sites). Both draw the same markup
 from the selected **generated** brand build, so the text, URLs and order cannot drift. Adopt it
-in your usual ky-ui sync: sync copies `legal-footer.js`, `legal-footer.d.ts`,
-`legal-footer.html` (Ky) and `legal-footer-krotri.html`, then delete the product's own
-`LegalFooter` component or template and any local `.ky-code-notice` rule (`shell.css` has it).
+in your usual ky-ui sync: sync copies `legal-footer.js`, `legal-footer.d.ts` and the four
+snippets below, then delete the product's own `LegalFooter` component or template and any
+local `.ky-code-notice` rule (`shell.css` has it).
+
+| Page | Ky | Krotri | Notice |
+|---|---|---|---|
+| App page (sign-in, first run, app shell) | `legal-footer.html` | `legal-footer-krotri.html` | yes |
+| Static site (not an app page) | `legal-footer-site.html` | `legal-footer-krotri-site.html` | no |
+
+In JS, an app page calls the renderer with its defaults; only a static site passes
+`{ notice: false }`.
 
 The footer is, in order:
 
@@ -293,8 +301,9 @@ The footer is, in order:
    `legal`; Ky does not, so self-hosted Ky gets no Krotri EULA and no links row;
 2. the line `strings.operatorLine` ("Krotri, built on Ky Technologies." for Krotri,
    "Built on Ky Technologies." for Ky);
-3. the "Code not verified: you're trusting <suite>'s server for this page." notice
-   (`.ky-code-notice`, `role="note"`). It shows on every app page, so leave `notice` at its default.
+3. on app pages only, the "Code not verified: you're trusting <suite>'s server for this page."
+   notice (`.ky-code-notice`, `role="note"`). Every app page shows it, so apps leave `notice` at
+   its default. Static sites are not app pages and never show it: use the `-site` snippet.
 
 The licence line stays in the sidebar (and `.ky-content-foot` on phones), outside this footer.
 
@@ -321,7 +330,8 @@ main.append(renderLegalFooter(brand));          // plain DOM: a new <footer clas
 and `legalFooterModel(brand)` the checked parts; both throw on a missing line or a non-https
 legal URL. `npm run generate:legal-footer` regenerates the committed snippets after a profile
 change; a unit test fails if they are stale. A Krotri `check-brand.mjs --built` run fails any
-sign-in or shell page without this exact footer (see [Brand](#brand) CI).
+sign-in or shell page without these exact links and line (see [Brand](#brand) CI); it does not
+check the notice.
 
 For `.ky-auth`, put it directly after `.ky-auth-body`. For a first-run or other
 non-auth page, `.ky-legal-page` is a viewport-height flex column: put the content
@@ -753,7 +763,7 @@ marker; a URL or comment alone does not count. A Krotri `--built` run also fails
 built HTML sign-in or shell page (an element whose class is `ky-auth` or `ky-app`) whose
 `.ky-legal-footer` lacks exactly the EULA then Privacy Policy links with the brand's URLs,
 followed by `.ky-legal-line` holding `strings.operatorLine` (U+00A0 included, as the
-character, `&nbsp;` or `&#160;`). Script bundles that render a shell (an SPA) must carry the
+character, `&nbsp;` or `&#160;`; a plain space fails). The notice is not checked. Script bundles that render a shell (an SPA) must carry the
 footer classes, both labels and URLs and the operator line across their chunks; this does not
 prove the footer renders, so keep the product's own render test. This text check does not inspect binary
 resources or prove runtime rendering; assert the expected title/label and unchanged IDs

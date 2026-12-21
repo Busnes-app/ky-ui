@@ -94,9 +94,14 @@ for (const profile of ['ky', 'krotri']) {
   }
 }
 
-test('notice=off leaves only the links and the operator line', async ({ page }) => {
+test('notice=off (a static site) leaves only the links and the operator line', async ({ page }) => {
+  const krotri = JSON.parse(await readFile(new URL('../src/brand-krotri.json', import.meta.url)));
   await page.goto('/legal/?brand=krotri&notice=off');
   await expect(page.locator('.ky-legal-line')).toBeVisible();
+  // The DOM equals the body of the static-site snippet, legal-footer-krotri-site.html.
+  const site = (await readFile(new URL('../src/legal-footer-krotri-site.html', import.meta.url), 'utf8')).split('\n')[1];
+  expect(await page.locator('.ky-legal-footer').evaluate(el => el.outerHTML)).toBe(site);
+  expect(site).toBe(legalFooterHTML(krotri, { notice: false }));
   await expect(page.locator('.ky-code-notice')).toHaveCount(0);
   await expect(page.locator('.ky-legal-footer').getByRole('link')).toHaveText(['EULA', 'Privacy Policy']);
 });
