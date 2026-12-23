@@ -2,3 +2,21 @@ node_modules/
 coverage/
 test-results/
 playwright-report/
+
+# Local scratch, artifacts, and agent worktrees
+.claude/worktrees/
+.artifacts/
+core
+core.[0-9]*
+*.bak
+*.bak-*
+*.orig
+*.rej
+*.patch
+*.tmp
+*.swp
+*.swo
+*.xcf
+.DS_Store
+Thumbs.db
+reviews/
