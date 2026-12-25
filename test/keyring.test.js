@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   KeyringError, assertAuthorizeUrl, beginHandoff, captureFragment, clearCachedKek, consumeHandoff, deriveSecret, encodeBytes,
-  errorForStatus, handoffTranscript, loadCachedKek, openEnvelope, restoreReturnHash, safeReturnTo, sealEnvelope, stashReturnTo, wipeSeed,
+  errorForStatus, handoffTranscript, loadCachedKek, openEnvelope, openKeyringStore, restoreReturnHash, safeReturnTo, sealEnvelope, stashReturnTo, wipeSeed,
 } from '../src/keyring.js';
 
 // Test double for the app's X-Wing WASM: the public key's first 32 bytes are SHA-256(seed), and the
@@ -423,4 +423,59 @@ test('handoffTranscript and wrapInfo reject unpaired UTF-16 surrogates', async (
     );
     await assert.rejects(sealEnvelope(kek, { ...W, orgId: bad }, new Uint8Array(1)), TypeError, `wrapInfo should reject ${tc.name}`);
   }
+});
+
+// IndexedDB as far as openKeyringStore uses it. `openings` counts the attempts, `failures` fails the next ones.
+function fakeIndexedDb() {
+  const idb = { openings: 0, failures: 0, connections: [], open() {
+    idb.openings++;
+    if (idb.throws) throw new Error('refused');
+    const req = {};
+    if (idb.failures > 0) {
+      idb.failures--;
+      queueMicrotask(() => req.onerror());
+      return req;
+    }
+    req.result = { transaction() {
+      if (req.result.closed) throw new DOMException('closed', 'InvalidStateError');
+      const tx = { objectStore: () => ({ get: () => ({ result: 'row' }) }) };
+      queueMicrotask(() => tx.oncomplete());
+      return tx;
+    } };
+    idb.connections.push(req.result);
+    queueMicrotask(() => req.onsuccess());
+    return req;
+  } };
+  return idb;
+}
+
+test('the store opens again after a failed opening', async () => {
+  const idb = fakeIndexedDb();
+  const store = openKeyringStore('test', idb);
+  idb.failures = 1;
+  await Promise.all([rejects(store.getKek(), 'storage_unavailable'), rejects(store.getSeed('pk'), 'storage_unavailable')]);
+  assert.equal(idb.openings, 1); // both waited for the same one
+  assert.equal(await store.getKek(), 'row');
+  idb.throws = true;
+  await rejects(openKeyringStore('test', idb).getKek(), 'storage_unavailable');
+  assert.equal(await store.getKek(), 'row');
+  assert.equal(idb.openings, 3); // a connection that works is kept
+});
+
+test('the store opens again after the browser closed its connection', async () => {
+  const idb = fakeIndexedDb();
+  const store = openKeyringStore('test', idb);
+  await store.getKek();
+  const [first] = idb.connections;
+  first.closed = true;
+  first.onclose();
+  assert.equal(await store.getKek(), 'row');
+  assert.equal(idb.openings, 2);
+  first.onclose(); // a late event of the old connection leaves the new one alone
+  await store.getKek();
+  assert.equal(idb.openings, 2);
+  idb.connections[1].closed = true; // no close event
+  await rejects(store.getKek(), 'storage_unavailable');
+  assert.equal(await store.getKek(), 'row');
+  assert.equal(idb.openings, 3);
 });

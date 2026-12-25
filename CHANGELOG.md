@@ -13,6 +13,13 @@ identifiers when applicable. Pending PRs are not described as released fixes.
 
 ## Unreleased
 
+### 0.22.1 — keyring storage opens again (pending)
+
+`openKeyringStore` kept its first opening of IndexedDB for the life of the page. When that failed once,
+or the browser closed the connection later, every call failed with `storage_unavailable` until a reload.
+Both are now forgotten, and the next call opens the database again. Resync `keyring.js`; no API
+change. No dependency change or assigned vulnerability ID.
+
 ### 0.22.0 — one legal footer renderer (pending)
 
 Owner, 21 Dec 2026: the Krotri legal footer had been hand-copied from the README into six React
