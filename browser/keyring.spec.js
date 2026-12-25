@@ -65,3 +65,17 @@ test('a memory-only handoff leaves no key in IndexedDB after reload', async ({ p
     return (await openKeyringStore(app).getKek()) === undefined;
   }, app)).toBe(true);
 });
+
+test('the store works again after the browser closed its connection', async ({ page, baseURL }) => {
+  await page.goto('/');
+  await page.evaluate(async app => {
+    const { openKeyringStore } = await import('/keyring.js');
+    window.store = openKeyringStore(app);
+    await window.store.putSeed({ keyring_pk: 'pk', seed: new Uint8Array(1), expiresAt: 1 });
+  }, `t${Date.now()}`);
+  const browser = await page.context().newCDPSession(page);
+  await browser.send('Storage.clearDataForOrigin', { origin: baseURL, storageTypes: 'indexeddb' });
+  await expect.poll(() => page.evaluate(async () => {
+    try { return (await window.store.getSeed('pk')) === undefined; } catch { return 'closed'; }
+  })).toBe(true);
+});
