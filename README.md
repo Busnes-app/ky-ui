@@ -306,8 +306,12 @@ encryption settings, as normal help text (no box, no warning colour), from the b
 
 - `strings.browserTrustLine`: "In a browser, you trust Krotri's server to send you the right
   code each time you open the app." (Ky builds: "you trust this server");
-- `strings.phoneAppsLine`: "The phone apps are signed and don't load their code from the
-  server." Show it only where it is true: an app with no phone app leaves it out.
+- `strings.phoneAppsLine`: "The phone apps are signed and don't load their own code from the
+  server." (Ky builds: "don't load their code from the server"). Show it only where it is
+  true: an app with no phone app leaves it out;
+- `strings.phoneSignInLine`: "Signing in to them opens a Krotri Account page in the browser,
+  and you trust that page the same way." Show it after `phoneAppsLine`, only where the app's
+  phone app signs in through that page. Ky builds hold an empty string: show nothing.
 
 The licence line stays in the sidebar (and `.ky-content-foot` on phones), outside this footer.
 

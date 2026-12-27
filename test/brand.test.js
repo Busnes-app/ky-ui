@@ -82,6 +82,7 @@ test('Ky restores the historical display names and mail subject without changing
     encryptedMailSubject: '[Encrypted] Email Sent by KyPost',
     browserTrustLine: 'In a browser, you trust this server to send you the right code each time you open the app.',
     phoneAppsLine: "The phone apps are signed and don't load their code from the server.",
+    phoneSignInLine: '',
   });
   const names = {
     kypost: 'KyPost', kydrive: 'KyDrive', kycalendar: 'KyCalendar', kynotes: 'KyNotes', kymessage: 'KyMessages',
@@ -107,7 +108,8 @@ test('the brand line is the krotri.com footer sentence', () => {
   assert.equal(brand.strings.technologyLine, 'Built on Ky Technologies.');
   assert.equal(brand.strings.encryptedMailSubject, '[Encrypted] Email sent by Krotri Mail');
   assert.equal(brand.strings.browserTrustLine, "In a browser, you trust Krotri's server to send you the right code each time you open the app.");
-  assert.equal(brand.strings.phoneAppsLine, "The phone apps are signed and don't load their code from the server.");
+  assert.equal(brand.strings.phoneAppsLine, "The phone apps are signed and don't load their own code from the server.");
+  assert.equal(brand.strings.phoneSignInLine, 'Signing in to them opens a Krotri Account page in the browser, and you trust that page the same way.');
 });
 
 test('only the Krotri brand build supplies legal links, without changing the profile strings', () => {

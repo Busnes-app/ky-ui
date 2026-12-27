@@ -22,13 +22,15 @@ row and the operator line. Removed: `codeNotice`, the `notice` option, `model.no
 `.ky-code-notice` style. The app and static-site snippets keep their names and now hold the
 same markup.
 
-Added to both brand profiles: `strings.browserTrustLine` and `strings.phoneAppsLine`, the text
-each browser app shows in its encryption settings as normal help text.
+Added to both brand profiles: `strings.browserTrustLine`, `strings.phoneAppsLine` and
+`strings.phoneSignInLine` (empty in Ky), the text each browser app shows in its encryption
+settings as normal help text.
 
 Upgrade impact: resync; drop imports of `codeNotice`, `notice` arguments and tests or build
-checks that expect the box; add the two lines to the encryption settings (`phoneAppsLine` only
-where the app has a phone app). A custom `--brand-config` profile needs both new strings. No
-dependency change or assigned vulnerability ID.
+checks that expect the box; add the text to the encryption settings (`phoneAppsLine` only where
+the app has a phone app, `phoneSignInLine` after it only where that app signs in through the
+Krotri Account page). A custom `--brand-config` profile needs the new strings. No dependency
+change or assigned vulnerability ID.
 
 ### 0.22.1 — keyring storage opens again (pending)
 
