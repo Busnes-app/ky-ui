@@ -25,6 +25,6 @@ const heading = document.createElement('h1');
 heading.textContent = auth ? `Sign in to ${brand.products.kyidentity.title}` : brand.products.kyidentity.title;
 main.append(heading);
 root.append(main);
-const footer = renderLegalFooter(brand, { notice: params.get('notice') !== 'off' });
+const footer = renderLegalFooter(brand);
 (auth ? root : main).append(footer);
 document.body.replaceChildren(root);

@@ -13,6 +13,23 @@ identifiers when applicable. Pending PRs are not described as released fixes.
 
 ## Unreleased
 
+### 0.23.0 — no code notice in the footer (pending)
+
+Owner, 27 Dec 2026, replacing the rule of 21 Dec 2026: the box "Code not verified: you're
+trusting <suite>'s server for this page." leaves every app page. It read like a fault, nobody
+could act on it, and people stop seeing permanent warnings. The legal footer is now the links
+row and the operator line. Removed: `codeNotice`, the `notice` option, `model.notice` and the
+`.ky-code-notice` style. The app and static-site snippets keep their names and now hold the
+same markup.
+
+Added to both brand profiles: `strings.browserTrustLine` and `strings.phoneAppsLine`, the text
+each browser app shows in its encryption settings as normal help text.
+
+Upgrade impact: resync; drop imports of `codeNotice`, `notice` arguments and tests or build
+checks that expect the box; add the two lines to the encryption settings (`phoneAppsLine` only
+where the app has a phone app). A custom `--brand-config` profile needs both new strings. No
+dependency change or assigned vulnerability ID.
+
 ### 0.22.1 — keyring storage opens again (pending)
 
 `openKeyringStore` kept its first opening of IndexedDB for the life of the page. When that failed once,

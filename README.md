@@ -17,7 +17,7 @@ shared CSS/JS primitives.
 - **Appearance picker** (`appearance.css`, `appearance-themes.css`): responsive native radio-card theme selector ([Appearance](#appearance)).
 - **Shared app shell** (`shell.css`, `navigation.css`, `menu.js`, `appmarks.js`, `update.js`): [app frame](#app-frame), [sign-in](#sign-in), [account footer](#account-footer-and-licence-line), [Settings menu](#settings-menu) & [Settings page](#settings-page), [app rail](#app-rail), [About dialog](#about-dialog), [page head](#page-head), [update notice](#update-notice), and [status pills](#status-vs-action).
 - **Brand** (`brand.json`, `brand-krotri.json`, `check-brand.mjs`): build-time display names and a CI check for wrong-brand output ([Brand](#brand)).
-- **Legal footer** (`legal-footer.js`, `legal-footer.html`, `legal-footer-krotri.html`): the EULA · Privacy Policy links, operator line and code-not-verified notice, rendered from the brand build ([Legal footer](#legal-footer)).
+- **Legal footer** (`legal-footer.js`, `legal-footer.html`, `legal-footer-krotri.html`): the EULA · Privacy Policy links and operator line, rendered from the brand build ([Legal footer](#legal-footer)).
 - **Design guidance**: the reusable [Ky suite UI skill](skills/ky-suite-ui/SKILL.md).
 
 See [CHANGELOG.md](CHANGELOG.md) for per-version additions and upgrade impact,
@@ -285,25 +285,29 @@ include a generated static snippet (Go templates, static sites). Both draw the s
 from the selected **generated** brand build, so the text, URLs and order cannot drift. Adopt it
 in your usual ky-ui sync: sync copies `legal-footer.js`, `legal-footer.d.ts` and the four
 snippets below, then delete the product's own `LegalFooter` component or template and any
-local `.ky-code-notice` rule (`shell.css` has it).
+local `.ky-code-notice` rule.
 
-| Page | Ky | Krotri | Notice |
-|---|---|---|---|
-| App page (sign-in, first run, app shell) | `legal-footer.html` | `legal-footer-krotri.html` | yes |
-| Static site (not an app page) | `legal-footer-site.html` | `legal-footer-krotri-site.html` | no |
+| Page | Ky | Krotri |
+|---|---|---|
+| App page (sign-in, first run, app shell) | `legal-footer.html` | `legal-footer-krotri.html` |
+| Static site | `legal-footer-site.html` | `legal-footer-krotri-site.html` |
 
-In JS, an app page calls the renderer with its defaults; only a static site passes
-`{ notice: false }`.
+Both rows hold the same markup today; keep including the file for your kind of page.
 
 The footer is, in order:
 
 1. the links row **EULA · Privacy Policy**, from the brand's `legal` URLs. Krotri supplies
    `legal`; Ky does not, so self-hosted Ky gets no Krotri EULA and no links row;
 2. the line `strings.operatorLine` ("Krotri, built on Ky Technologies." for Krotri,
-   "Built on Ky Technologies." for Ky);
-3. on app pages only, the "Code not verified: you're trusting <suite>'s server for this page."
-   notice (`.ky-code-notice`, `role="note"`). Every app page shows it, so apps leave `notice` at
-   its default. Static sites are not app pages and never show it: use the `-site` snippet.
+   "Built on Ky Technologies." for Ky).
+
+The footer carries no warning about unverified code. A browser app says so once, in its
+encryption settings, as normal help text (no box, no warning colour), from the brand build:
+
+- `strings.browserTrustLine`: "In a browser, you trust Krotri's server to send you the right
+  code each time you open the app." (Ky builds: "you trust this server");
+- `strings.phoneAppsLine`: "The phone apps are signed and don't load their code from the
+  server." Show it only where it is true: an app with no phone app leaves it out.
 
 The licence line stays in the sidebar (and `.ky-content-foot` on phones), outside this footer.
 
@@ -323,7 +327,7 @@ main.append(renderLegalFooter(brand));          // plain DOM: a new <footer clas
 <!-- Go html/template: parse the snippet your build tag selects (legal-footer-krotri.html for the
      hosted tag, legal-footer.html otherwise) into the template set and include it with
      {{template "legal-footer-krotri.html"}}. As a string value it would be escaped. -->
-<footer class="ky-legal-footer"><div class="ky-legal-links"><a href="https://krotri.com/eula.html" target="_blank" rel="noopener noreferrer">EULA</a><span aria-hidden="true">·</span><a href="https://krotri.com/privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a></div><p class="ky-legal-line">Krotri, built on Ky&nbsp;Technologies.</p><p class="ky-code-notice" role="note">Code not verified: you're trusting Krotri's server for this page.</p></footer>
+<footer class="ky-legal-footer"><div class="ky-legal-links"><a href="https://krotri.com/eula.html" target="_blank" rel="noopener noreferrer">EULA</a><span aria-hidden="true">·</span><a href="https://krotri.com/privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a></div><p class="ky-legal-line">Krotri, built on Ky&nbsp;Technologies.</p></footer>
 ```
 
 `legalFooterHTML(brand)` returns the same string as `renderLegalFooter(brand).outerHTML`,

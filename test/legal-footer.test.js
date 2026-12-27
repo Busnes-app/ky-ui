@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { buildBrand } from '../scripts/brand.mjs';
 import { legalFooterSnippet, SNIPPETS } from '../scripts/legal-footer.mjs';
-import { LEGAL_LINKS, codeNotice, fillLegalFooter, legalFooterHTML, legalFooterModel, renderLegalFooter } from '../src/legal-footer.js';
+import { LEGAL_LINKS, fillLegalFooter, legalFooterHTML, legalFooterModel, renderLegalFooter } from '../src/legal-footer.js';
 
 const ky = JSON.parse(await readFile(new URL('../src/brand.json', import.meta.url), 'utf8'));
 const krotri = JSON.parse(await readFile(new URL('../src/brand-krotri.json', import.meta.url), 'utf8'));
@@ -27,7 +27,7 @@ class Node {
 const fakeDocument = () => { const doc = { createElement: tag => new Node(doc, tag) }; return doc; };
 const shape = node => [node.tagName, node.attributes, node.text, node.children.map(shape)];
 
-test('the Krotri footer is EULA · Privacy Policy, then the operator line, then the notice', () => {
+test('the Krotri footer is EULA · Privacy Policy, then the operator line, and nothing else', () => {
   assert.deepEqual(LEGAL_LINKS.map(({ label }) => label), ['EULA', 'Privacy Policy']);
   const model = legalFooterModel(krotri);
   assert.deepEqual(model, {
@@ -36,18 +36,15 @@ test('the Krotri footer is EULA · Privacy Policy, then the operator line, then 
       { label: 'Privacy Policy', href: 'https://krotri.com/privacy.html' },
     ],
     line: `Krotri, built on Ky${NBSP}Technologies.`,
-    notice: "Code not verified: you're trusting Krotri's server for this page.",
   });
   assert.deepEqual(legalFooterModel(JSON.parse(buildBrand(krotri))), model, 'the generated build renders the same footer');
-  assert.equal(legalFooterModel(krotri, { notice: false }).notice, null);
 });
 
-test('the Ky footer has no Krotri links: only its own line and notice', () => {
+test('the Ky footer has no Krotri links: only its own line', () => {
   const model = legalFooterModel(ky);
   assert.deepEqual(model, {
     links: [],
     line: 'Built on Ky Technologies.',
-    notice: "Code not verified: you're trusting Ky's server for this page.",
   });
   assert.deepEqual(legalFooterModel(JSON.parse(buildBrand(ky))), model);
   assert.doesNotMatch(legalFooterHTML(ky), /krotri|EULA|Privacy/i);
@@ -56,7 +53,6 @@ test('the Ky footer has no Krotri links: only its own line and notice', () => {
 test('the renderer refuses a footer it cannot draw correctly', () => {
   assert.throws(() => legalFooterModel({ ...krotri, strings: {} }), /operatorLine/);
   assert.throws(() => legalFooterModel({ ...krotri, strings: { operatorLine: '  ' } }), /operatorLine/);
-  assert.throws(() => codeNotice({}), /suite/);
   for (const eula of ['javascript:alert(1)', 'http://krotri.com/eula.html', '/eula.html', 'https://x.test/"><script>', '', undefined]) {
     assert.throws(() => legalFooterModel({ ...krotri, legal: { ...krotri.legal, eula } }), /legal\.eula/, String(eula));
   }
@@ -74,7 +70,6 @@ test('renderLegalFooter and fillLegalFooter build the same DOM', () => {
       link(krotri.legal.privacy, 'Privacy Policy'),
     ]],
     ['p', { class: 'ky-legal-line' }, krotri.strings.operatorLine, []],
-    ['p', { class: 'ky-code-notice', role: 'note' }, codeNotice(krotri), []],
   ]];
   assert.deepEqual(shape(footer), want);
 
@@ -83,7 +78,7 @@ test('renderLegalFooter and fillLegalFooter build the same DOM', () => {
   owned.append(doc.createElement('p'));
   assert.equal(fillLegalFooter(owned, krotri), owned);
   assert.deepEqual(shape(owned), want, 'filling replaces stale children');
-  const bare = fillLegalFooter(doc.createElement('footer'), ky, { notice: false });
+  const bare = fillLegalFooter(doc.createElement('footer'), ky);
   assert.deepEqual(shape(bare), ['footer', { class: 'ky-legal-footer' }, '', [['p', { class: 'ky-legal-line' }, ky.strings.operatorLine, []]]]);
 });
 
@@ -94,19 +89,18 @@ test('the static snippets are generated from the profiles and current', async ()
     const snippet = await readFile(new URL(`../src/${file}`, import.meta.url), 'utf8');
     assert.equal(snippet, legalFooterSnippet(brand, source, { site }), `${file}: run npm run generate:legal-footer`);
     assert.equal(site, file.endsWith('-site.html'), file);
-    // App pages carry the notice; static sites are not app pages and never do.
-    assert.equal(snippet.includes('Code not verified'), !site, file);
-    assert.ok(snippet.includes(legalFooterHTML(brand, { notice: !site })), file);
+    // No page carries a notice: a permanent warning nobody can act on is not part of the footer.
+    assert.doesNotMatch(snippet, /code not verified|ky-code-notice/i, file);
+    assert.ok(snippet.includes(legalFooterHTML(brand)), file);
   }
   const krotriSite = await readFile(new URL('../src/legal-footer-krotri-site.html', import.meta.url), 'utf8');
-  assert.equal(krotriSite.split('\n')[1], legalFooterHTML(krotri, { notice: false }));
+  assert.equal(krotriSite.split('\n')[1], legalFooterHTML(krotri));
   assert.match(krotriSite, /EULA<\/a>.*Privacy Policy<\/a><\/div><p class="ky-legal-line">Krotri, built on Ky&nbsp;Technologies\.<\/p><\/footer>/);
   assert.equal(legalFooterHTML(krotri), '<footer class="ky-legal-footer"><div class="ky-legal-links">'
     + '<a href="https://krotri.com/eula.html" target="_blank" rel="noopener noreferrer">EULA</a><span aria-hidden="true">·</span>'
     + '<a href="https://krotri.com/privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a></div>'
-    + '<p class="ky-legal-line">Krotri, built on Ky&nbsp;Technologies.</p>'
-    + '<p class="ky-code-notice" role="note">Code not verified: you\'re trusting Krotri\'s server for this page.</p></footer>');
-  assert.equal(legalFooterHTML({ suite: 'A&B', strings: { operatorLine: '<b>A & B</b>' } }, { notice: false }),
+    + '<p class="ky-legal-line">Krotri, built on Ky&nbsp;Technologies.</p></footer>');
+  assert.equal(legalFooterHTML({ strings: { operatorLine: '<b>A & B</b>' } }),
     '<footer class="ky-legal-footer"><p class="ky-legal-line">&lt;b&gt;A &amp; B&lt;/b&gt;</p></footer>');
 });
 
@@ -137,9 +131,6 @@ test('check-brand --built fails a Krotri sign-in or shell page without the exact
 
   await write('index.html', page(footer));
   assert.equal(check('krotri').status, 0, check('krotri').stderr);
-  // The notice is not gated: the site variant passes the links-and-line check as well.
-  await write('index.html', page(legalFooterHTML(krotri, { notice: false })));
-  assert.equal(check('krotri').status, 0);
   await write('index.html', page(footer, 'ky-app shell'));
   assert.equal(check('krotri').status, 0);
   // Go's html/template and hand-written pages may spell the line's U+00A0 differently.
